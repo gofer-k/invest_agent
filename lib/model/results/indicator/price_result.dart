@@ -329,10 +329,13 @@ class IndexPrice extends BaseIndicatorResult {
     final priceDataFiltered = priceData
         .where(
           (element) =>
-              element.dateTime.isAfter(startDate) &&
-              element.dateTime.isBefore(endDate),
+              !element.dateTime.isBefore(startDate) &&
+              !element.dateTime.isAfter(endDate),
         )
         .toList();
+    if (priceDataFiltered.isEmpty && prefixWindow == 0) {
+      return const [];
+    }
     if (priceDataFiltered.length <= prefixWindow) {
       throw Exception(
         "IndexPrice._filteredBy: Invalid input data, prefixWindow: $prefixWindow, startDate: $startDate, endDate: $endDate",

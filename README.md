@@ -61,7 +61,6 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 - display multi vertical chart's key values (with custom colorful labels)
 - display portfolio result's curve or signal points onto the chart
 - How to check out portfolio's metrics results
-- display tooltips on the chart's board
 
 ### - convert time controller to provider
 

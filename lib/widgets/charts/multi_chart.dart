@@ -662,7 +662,9 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     }
 
     final activeChartTitle = MultiChartConfig.generateTitleBy(
-      (activeConfig.feature is AssetConfig) as AssetConfig?,
+      (activeConfig.feature is AssetConfig)
+          ? activeConfig.feature as AssetConfig?
+          : null,
       newIndicator,
       newPeriodType,
       newStyle,

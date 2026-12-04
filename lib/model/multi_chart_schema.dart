@@ -178,7 +178,11 @@ class MultiChartConfigSchema extends CacheSchema {
       '${jsonEncode(multiChart.charts.map((e) => e.toMap()).toList())}',
       ${multiChart.chartType.id}
       ) ON CONFLICT(title) DO UPDATE SET
-          charts = excluded.charts;
+          charts = excluded.charts,
+          period_type = excluded.period_type,
+          feature_id = excluded.feature_id,
+          active_chart = excluded.active_chart,
+          chart_type = excluded.chart_type;
     ''';
   }
 
@@ -188,11 +192,11 @@ class MultiChartConfigSchema extends CacheSchema {
     return '''
       UPDATE $cacheName
       SET title = '${multiChart.title}',
-          asset_id = ${multiChart.feature.getId()},
+          feature_id = ${multiChart.feature.getId()},
           period_type = '${multiChart.periodType.name}',
           active_chart = ${multiChart.activeChart},
           charts = '${jsonEncode(multiChart.charts.map((e) => e.toMap()).toList())}',
-          chart_type = ${multiChart.chartType.id},
+          chart_type = ${multiChart.chartType.id}
       WHERE id = ${multiChart.id};
     ''';
   }
