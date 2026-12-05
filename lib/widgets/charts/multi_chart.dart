@@ -43,6 +43,8 @@ class MultiChartView extends ConsumerStatefulWidget {
   final double chartHeight;
   final bool showCrosshair;
   final int prefixDomain;
+  final List<PeriodType> intervals;
+  final PeriodType initialInterval;
 
   const MultiChartView({
     super.key,
@@ -51,6 +53,8 @@ class MultiChartView extends ConsumerStatefulWidget {
     required this.chartHeight,
     this.showCrosshair = true,
     this.prefixDomain = 20, // 20 days before visualize a result data.
+    this.intervals = PeriodType.defaultChartIntervals,
+    this.initialInterval = PeriodType.year,
   });
 
   @override
@@ -58,28 +62,66 @@ class MultiChartView extends ConsumerStatefulWidget {
 }
 
 class _MultiChartViewState extends ConsumerState<MultiChartView> {
-  late TimeController _chartController;
+  TimeController? _chartController;
   CrosshairController? _crosshairController;
   static final Indicator __defaultIndicator = Indicator.priceIndicator();
 
   Indicator _selectedIndicator = __defaultIndicator;
-  PeriodType _selectedPeriod = PeriodType.year;
-  ChartStyle _selectedChartStyle = ChartStyle.line;
+  late List<PeriodType> _availableIntervals;
+  late PeriodType _selectedPeriod;
+  late ChartStyle _selectedChartStyle;
 
-  void _initializeControllers() {
-    _chartController = TimeController(
-      periodType: _selectedPeriod,
-      domain: widget.priceData.dateTimeDomain(widget.prefixDomain),
-    );
-    if (widget.showCrosshair && _crosshairController == null) {
-      _crosshairController = CrosshairController();
+  // void _initializeControllers() {
+  //   _chartController = TimeController(
+  //     periodType: _selectedPeriod,
+  //     domain: widget.priceData.dateTimeDomain(widget.prefixDomain),
+  //   );
+  //   if (widget.showCrosshair && _crosshairController == null) {
+  //     _crosshairController = CrosshairController();
+  //   }
+  // }
+
+  List<PeriodType> _sanitizeIntervals(List<PeriodType> intervals) {
+    final filtered = intervals
+        .where((period) => period != PeriodType.empty)
+        .toList();
+    return filtered.isNotEmpty
+        ? filtered
+        : List<PeriodType>.from(PeriodType.defaultChartIntervals);
+  }
+
+  PeriodType _resolveSelectedPeriod(
+    PeriodType candidate,
+    List<PeriodType> available,
+  ) {
+    if (available.contains(candidate)) {
+      return candidate;
     }
+    return available.first;
+  }
+
+  void _selectPeriod(PeriodType period) {
+    setState(() {
+      _selectedPeriod = period;
+    });
+    _chartController?.setPeriod(period);
+  }
+
+  List<DateTime> _buildDomain(IndexPrice prices) {
+    if (prices.priceData.length <= widget.prefixDomain) return const [];
+    final domain = prices.dateTimeDomain(widget.prefixDomain);
+    if (domain.isEmpty) return const [];
+    return [domain.first, domain.last];
   }
 
   @override
   void initState() {
     super.initState();
-    _initializeControllers();
+    _availableIntervals = _sanitizeIntervals(widget.intervals);
+    _selectedPeriod = _resolveSelectedPeriod(
+      widget.initialInterval,
+      _availableIntervals,
+    );
     _selectedChartStyle = widget.priceData.style;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -120,23 +162,47 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   void didUpdateWidget(MultiChartView oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    if (!const ListEquality<PeriodType>().equals(
+      widget.intervals,
+      oldWidget.intervals,
+    )) {
+      _availableIntervals = _sanitizeIntervals(widget.intervals);
+      if (!_availableIntervals.contains(_selectedPeriod)) {
+        _selectedPeriod = _availableIntervals.first;
+        _chartController?.setPeriod(_selectedPeriod);
+      }
+    }
+
+    if (widget.initialInterval != oldWidget.initialInterval &&
+        _availableIntervals.contains(widget.initialInterval) &&
+        _selectedPeriod != widget.initialInterval) {
+      _selectedPeriod = widget.initialInterval;
+      _chartController?.setPeriod(_selectedPeriod);
+    }
+
     if (widget.assetConfig != oldWidget.assetConfig) {
-      _chartController.dispose();
-      _initializeControllers();
+      _chartController?.dispose();
+      _chartController = null;
+      _crosshairController?.dispose();
+      _crosshairController = null;
     }
   }
 
   @override
   void dispose() {
-    _chartController.dispose();
-    if (widget.showCrosshair) {
-      _crosshairController?.dispose();
-    }
+    _chartController?.dispose();
+    _crosshairController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.priceData.priceData.isEmpty) {
+      return Center(
+        child: Text("No ${widget.assetConfig.symbol} available price data"),
+      );
+    }
+
     final displayedCharts = ref.watch(
       multiChartsByProvider(
         CacheKeyType.analysisCache,
@@ -146,15 +212,21 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
       ),
     );
 
-    if (widget.priceData.priceData.isEmpty) {
-      return Center(
-        child: Text("No ${widget.assetConfig.symbol} available price data"),
-      );
-    }
-
     for (var multiChart in displayedCharts) {
       _showResultErrorMessage(multiChart);
     }
+
+    if (_chartController == null) {
+      _chartController?.dispose();
+      _chartController = TimeController(
+        periodType: _selectedPeriod,
+        domain: _buildDomain(widget.priceData),
+      );
+      if (widget.showCrosshair && _crosshairController == null) {
+        _crosshairController = CrosshairController();
+      }
+    }
+    final controller = _chartController!;
 
     return Padding(
       padding: const EdgeInsets.all(10),
@@ -165,7 +237,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
               flex: 5,
               child: Stack(
                 children: [
-                  _buildChart(chart, currentChart: false),
+                  _buildChart(chart, controller, currentChart: false),
                   if (chart.mainChart.mainChart)
                     Positioned(
                       top: 5,
@@ -187,17 +259,59 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                               selectedPeriod: _selectedPeriod,
                               selectedChartStyle: _selectedChartStyle,
                               onPeriodChange: chart.hasPriceChart
-                                  ? (PeriodType newPeriod) {
+                                  ? (PeriodType newPeriod) async {
                                       if (newPeriod != _selectedPeriod) {
-                                        setState(
-                                          () => _selectedPeriod = newPeriod,
-                                        );
-                                        _chartController.dispose();
-                                        _initializeControllers();
-                                        _handlePeriodChange(
-                                          newPeriod,
-                                          displayedCharts,
-                                        );
+                                        final currentCharts =
+                                            List<MultiChartConfig>.from(
+                                              displayedCharts,
+                                            );
+                                        _selectPeriod(newPeriod);
+
+                                        // TODO: fix update charts by period type
+                                        final availableNewCharts = await ref
+                                            .read(
+                                              multiChartProvider(
+                                                CacheKeyType.analysisCache,
+                                                newPeriod,
+                                                _selectedChartStyle,
+                                              ).notifier,
+                                            )
+                                            .fetchAll()
+                                            .then(
+                                              (value) => value
+                                                  .where(
+                                                    (c) =>
+                                                        c.feature.getId() ==
+                                                        widget.assetConfig.id,
+                                                  )
+                                                  .toList(),
+                                            );
+
+                                        if (availableNewCharts.isEmpty) {
+                                          if (currentCharts.isNotEmpty) {
+                                            for (final c in currentCharts) {
+                                              _changeMultiChartConfig(
+                                                activeConfig: c,
+                                                newPeriodType: newPeriod,
+                                                newStyle: _selectedChartStyle,
+                                                resetId: true,
+                                              );
+                                            }
+                                          } else {
+                                            final priceChart =
+                                                MultiChartConfig.priceMultiChart(
+                                                  widget.assetConfig,
+                                                  newPeriod,
+                                                  _selectedChartStyle,
+                                                );
+                                            _changeMultiChartConfig(
+                                              activeConfig: priceChart,
+                                              newPeriodType: newPeriod,
+                                              newStyle: _selectedChartStyle,
+                                              resetId: true,
+                                            );
+                                          }
+                                        }
                                       }
                                     }
                                   : null,
@@ -232,26 +346,61 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                                 }
                               },
                               onChartStyleChange: chart.hasPriceChart
-                                  ? (ChartStyle newChartStyle) {
+                                  ? (ChartStyle newChartStyle) async {
                                       if (newChartStyle !=
                                           _selectedChartStyle) {
+                                        final currentCharts =
+                                            List<MultiChartConfig>.from(
+                                              displayedCharts,
+                                            );
                                         setState(() {
                                           _selectedChartStyle = newChartStyle;
-                                          _changeMultiChartConfig(
-                                            activeConfig: chart,
-                                            newIndicator: chart.charts
-                                                .firstWhere(
-                                                  (ch) =>
-                                                      ch
-                                                          .indicatorConfig
-                                                          .drawingType ==
-                                                      IndicatorType.price,
-                                                )
-                                                .indicatorConfig,
-                                            newPeriodType: _selectedPeriod,
-                                            newStyle: _selectedChartStyle,
-                                          );
                                         });
+
+                                        final availableNewCharts = await ref
+                                            .read(
+                                              multiChartProvider(
+                                                CacheKeyType.analysisCache,
+                                                _selectedPeriod,
+                                                newChartStyle,
+                                              ).notifier,
+                                            )
+                                            .fetchAll()
+                                            .then(
+                                              (value) => value
+                                                  .where(
+                                                    (c) =>
+                                                        c.feature.getId() ==
+                                                        widget.assetConfig.id,
+                                                  )
+                                                  .toList(),
+                                            );
+
+                                        if (availableNewCharts.isEmpty) {
+                                          if (currentCharts.isNotEmpty) {
+                                            for (final c in currentCharts) {
+                                              _changeMultiChartConfig(
+                                                activeConfig: c,
+                                                newPeriodType: _selectedPeriod,
+                                                newStyle: newChartStyle,
+                                                resetId: true,
+                                              );
+                                            }
+                                          } else {
+                                            final priceChart =
+                                                MultiChartConfig.priceMultiChart(
+                                                  widget.assetConfig,
+                                                  _selectedPeriod,
+                                                  newChartStyle,
+                                                );
+                                            _changeMultiChartConfig(
+                                              activeConfig: priceChart,
+                                              newPeriodType: _selectedPeriod,
+                                              newStyle: newChartStyle,
+                                              resetId: true,
+                                            );
+                                          }
+                                        }
                                       }
                                     }
                                   : null,
@@ -431,20 +580,11 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     });
   }
 
-  void _handlePeriodChange(
-    PeriodType newPeriod,
-    List<MultiChartConfig> availableCharts,
-  ) {
-    for (final chart in availableCharts) {
-      _changeMultiChartConfig(
-        activeConfig: chart,
-        newPeriodType: _selectedPeriod,
-        newStyle: chart.mainChart.chartStyle,
-      );
-    }
-  }
-
-  Widget _buildChart(MultiChartConfig chart, {required bool currentChart}) {
+  Widget _buildChart(
+    MultiChartConfig chart,
+    TimeController timeController, {
+    required bool currentChart,
+  }) {
     final mainChart = chart.mainChart;
 
     List<OverlayChart> availableOverlayCharts = [_showMainChart(mainChart)];
@@ -472,18 +612,18 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
         ),
       ),
       child: SyncChart(
-        controller: _chartController,
+        controller: timeController,
         crosshairController: _crosshairController,
         mainChartConfig: mainChart,
         minFunc: (startDate, endDate) => _getMinValue(
           mainChart.indicatorConfig,
-          _chartController.visibleStart,
-          _chartController.visibleEnd,
+          timeController.visibleStart,
+          timeController.visibleEnd,
         ),
         maxFunc: (startDate, endDate) => _getMaxValue(
           mainChart.indicatorConfig,
-          _chartController.visibleStart,
-          _chartController.visibleEnd,
+          timeController.visibleStart,
+          timeController.visibleEnd,
         ),
         overLayCharts: availableOverlayCharts,
       ),
@@ -637,6 +777,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     ChartStyle? newStyle,
     Indicator? newIndicator,
     bool? newActiveChart,
+    bool resetId = false,
   }) {
     final targetPeriod = newPeriodType ?? _selectedPeriod;
     final targetIndicator = newIndicator ?? _selectedIndicator;
@@ -666,11 +807,12 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
           ? activeConfig.feature as AssetConfig?
           : null,
       newIndicator,
-      newPeriodType,
-      newStyle,
+      targetPeriod,
+      targetStyle,
     );
 
     final newChartConfig = activeConfig.copyWith(
+      newId: resetId ? MultiChartConfig.defaultId : activeConfig.id,
       newFeature: widget.assetConfig,
       newPeriodType: targetPeriod,
       newActiveChart: newActiveChart,
