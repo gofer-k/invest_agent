@@ -17,18 +17,6 @@ extension CurrencyExtension on Currency {
   String get display => isoCode;
 }
 
-void showPortfolio(
-  BuildContext context,
-  PortfolioConfig? portfolio,
-  Function(PortfolioConfig? portfolio) onSave,
-) async {
-  final result = await showDialog<PortfolioConfig>(
-    context: context,
-    builder: (context) => PortfolioDialog(portfolioConfig: portfolio),
-  );
-  onSave(result);
-}
-
 class PortfolioDialog extends ConsumerStatefulWidget {
   final PortfolioConfig? portfolioConfig;
 
@@ -316,6 +304,7 @@ class _PortfolioDialogState extends ConsumerState<PortfolioDialog> {
       ],
     );
   }
+
   // -- General contents - END
 
   Widget _selectStrategy(

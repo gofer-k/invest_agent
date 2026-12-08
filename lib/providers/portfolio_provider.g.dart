@@ -171,7 +171,7 @@ final class PortfolioPriceDomainProvider
 }
 
 String _$portfolioPriceDomainHash() =>
-    r'7f78fb3ef1ff5564ca46301c8d2a1e8a871a3cdf';
+    r'df59d574b7f68ec5ea21d167d81a1fccd5c76d50';
 
 final class PortfolioPriceDomainFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<IndexPrice?>, PortfolioConfig> {
@@ -248,7 +248,7 @@ final class PortfolioAssetsPriceDataProvider
 }
 
 String _$portfolioAssetsPriceDataHash() =>
-    r'1da4ec6ef1bf727fc5b0e9325cfd04528b400604';
+    r'ad8507b7dd2b0659577c32a4ce75fa970850f952';
 
 final class PortfolioAssetsPriceDataFamily extends $Family
     with
