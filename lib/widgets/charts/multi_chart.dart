@@ -26,8 +26,10 @@ import '../../model/results/indicator/rsi_result.dart';
 import '../../model/results/indicator/sma_result.dart';
 import '../../providers/load_database_provider.dart';
 import '../../providers/multi_chart_provider.dart';
+import '../../providers/time_intervals_session.dart';
 import '../dialogs/indicator_config_dialog.dart';
 import 'controllers/crosshair_controller.dart';
+import 'interval_toolbar.dart';
 import 'overlay_bollinger_band.dart';
 import 'overlay_chart.dart';
 import 'overlay_kst.dart';
@@ -43,8 +45,8 @@ class MultiChartView extends ConsumerStatefulWidget {
   final double chartHeight;
   final bool showCrosshair;
   final int prefixDomain;
-  final List<PeriodType> intervals;
   final PeriodType initialInterval;
+  final bool allowIntervalCustomization;
 
   const MultiChartView({
     super.key,
@@ -53,8 +55,8 @@ class MultiChartView extends ConsumerStatefulWidget {
     required this.chartHeight,
     this.showCrosshair = true,
     this.prefixDomain = 20, // 20 days before visualize a result data.
-    this.intervals = PeriodType.defaultChartIntervals,
     this.initialInterval = PeriodType.year,
+    this.allowIntervalCustomization = true,
   });
 
   @override
@@ -67,28 +69,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   static final Indicator __defaultIndicator = Indicator.priceIndicator();
 
   Indicator _selectedIndicator = __defaultIndicator;
-  late List<PeriodType> _availableIntervals;
-  late PeriodType _selectedPeriod;
   late ChartStyle _selectedChartStyle;
-
-  List<PeriodType> _sanitizeIntervals(List<PeriodType> intervals) {
-    final filtered = intervals
-        .where((period) => period != PeriodType.empty)
-        .toList();
-    return filtered.isNotEmpty
-        ? filtered
-        : List<PeriodType>.from(PeriodType.defaultChartIntervals);
-  }
-
-  PeriodType _resolveSelectedPeriod(
-    PeriodType candidate,
-    List<PeriodType> available,
-  ) {
-    if (available.contains(candidate)) {
-      return candidate;
-    }
-    return available.first;
-  }
 
   List<DateTime> _buildDomain(IndexPrice prices) {
     if (prices.priceData.length <= widget.prefixDomain) return const [];
@@ -100,35 +81,12 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   @override
   void initState() {
     super.initState();
-    _availableIntervals = _sanitizeIntervals(widget.intervals);
-    _selectedPeriod = _resolveSelectedPeriod(
-      widget.initialInterval,
-      _availableIntervals,
-    );
     _selectedChartStyle = widget.priceData.style;
   }
 
   @override
   void didUpdateWidget(MultiChartView oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    if (!const ListEquality<PeriodType>().equals(
-      widget.intervals,
-      oldWidget.intervals,
-    )) {
-      _availableIntervals = _sanitizeIntervals(widget.intervals);
-      if (!_availableIntervals.contains(_selectedPeriod)) {
-        _selectedPeriod = _availableIntervals.first;
-        _chartController?.setPeriod(_selectedPeriod);
-      }
-    }
-
-    if (widget.initialInterval != oldWidget.initialInterval &&
-        _availableIntervals.contains(widget.initialInterval) &&
-        _selectedPeriod != widget.initialInterval) {
-      _selectedPeriod = widget.initialInterval;
-      _chartController?.setPeriod(_selectedPeriod);
-    }
 
     if (widget.assetConfig != oldWidget.assetConfig) {
       _chartController?.dispose();
@@ -156,15 +114,32 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     final displayedCharts = ref.watch(
       multiChartsByProvider(CacheKeyType.analysisCache, widget.assetConfig),
     );
+    final mainAssetChart = displayedCharts.firstWhereOrNull(
+      (chart) => chart.hasPriceChart,
+    );
 
     for (var multiChart in displayedCharts) {
       _showResultErrorMessage(multiChart);
     }
 
+    final sessionState = ref.watch(
+      timeIntervalsSessionProvider(
+        widget.initialInterval,
+        widget.allowIntervalCustomization,
+      ),
+    );
+
+    final timeIntervalNotifier = ref.read(
+      timeIntervalsSessionProvider(
+        widget.initialInterval,
+        widget.allowIntervalCustomization,
+      ).notifier,
+    );
+
     if (_chartController == null) {
       _chartController?.dispose();
       _chartController = TimeController(
-        periodType: _selectedPeriod,
+        periodType: sessionState.selectedPeriod,
         domain: _buildDomain(widget.priceData),
       );
       if (widget.showCrosshair && _crosshairController == null) {
@@ -177,6 +152,14 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
       padding: const EdgeInsets.all(10),
       child: Column(
         children: [
+          IntervalToolBar(
+            controller: controller,
+            allowIntervalCustomization: widget.allowIntervalCustomization,
+            initialPeriod: widget.initialInterval,
+            onIntervalChanged: (PeriodType period) {
+              _handlePeriod(mainAssetChart?.key, period);
+            },
+          ),
           for (var chart in displayedCharts)
             Expanded(
               flex: 5,
@@ -201,15 +184,9 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                                   ? widget.priceData
                                   : null,
                               selectedIndicator: _selectedIndicator,
-                              selectedPeriod: _selectedPeriod,
+                              selectedPeriod: PeriodType.empty,
                               selectedChartStyle: _selectedChartStyle,
-                              onPeriodChange: chart.hasPriceChart
-                                  ? (PeriodType newPeriod) async {
-                                      if (newPeriod != _selectedPeriod) {
-                                        _handlePeriod(chart, newPeriod);
-                                      }
-                                    }
-                                  : null,
+                              onPeriodChange: null,
                               onIndicatorChange: (Indicator newIndicator) {
                                 if (newIndicator != _selectedIndicator) {
                                   showIndicator(context, newIndicator, (
@@ -220,6 +197,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                                         chart,
                                         _selectedIndicator,
                                         indicator,
+                                        timeIntervalNotifier,
                                       );
                                       // TODO: update current multi chart by an indicator
                                     }
@@ -284,14 +262,11 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     }
   }
 
-  void _handlePeriod(MultiChartConfig multiChart, PeriodType period) {
-    setState(() {
-      _selectedPeriod = period;
-    });
+  void _handlePeriod(MultiChartKey? multiChartKey, PeriodType period) {
+    if (multiChartKey == null) return;
     ref
         .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-        .changePeriodType(multiChart.key, period);
-    _chartController?.setPeriod(period);
+        .changePeriodType(multiChartKey, period);
   }
 
   void _handleChartStyle(MultiChartConfig multiChart, ChartStyle style) {
@@ -307,6 +282,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     MultiChartConfig currentConfig,
     Indicator oldIndicator,
     Indicator newIndicator,
+    TimeIntervalsSession sessionState,
   ) {
     final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
     final existingIndex = updatedCharts.indexWhere(
@@ -329,7 +305,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
           ? currentConfig.feature as AssetConfig?
           : null,
       newIndicator,
-      _selectedPeriod,
+      sessionState.selectedPeriod,
       _selectedChartStyle,
     );
 

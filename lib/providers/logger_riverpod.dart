@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod/src/framework.dart';
 
-final class LoggerRiverpod extends ProviderObserver{
+final class LoggerRiverpod extends ProviderObserver {
   const LoggerRiverpod();
 
   static const List<String> _loggingProviders = [
@@ -29,7 +29,10 @@ final class LoggerRiverpod extends ProviderObserver{
 
   @override
   void didUpdateProvider(
-      ProviderObserverContext context, Object? previousValue, Object? newValue) {
+    ProviderObserverContext context,
+    Object? previousValue,
+    Object? newValue,
+  ) {
     if (kDebugMode && _loggingProviders.contains(context.provider.name)) {
       log('''
     {
@@ -54,7 +57,11 @@ final class LoggerRiverpod extends ProviderObserver{
   }
 
   @override
-  void providerDidFail(ProviderObserverContext context, Object error, StackTrace _) {
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace _,
+  ) {
     if (kDebugMode && _loggingProviders.contains(context.provider.name)) {
       log('''
     {

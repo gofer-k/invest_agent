@@ -18,8 +18,8 @@ class IntervalToolBar extends ConsumerStatefulWidget {
     super.key,
     required this.controller,
     required this.allowIntervalCustomization,
-    this.onIntervalChanged,
     required this.initialPeriod,
+    this.onIntervalChanged,
   });
 
   @override
@@ -87,6 +87,7 @@ class _IntervalToolBarState extends ConsumerState<IntervalToolBar> {
                         onTap: () {
                           notifier.setPeriod(period);
                           widget.controller.setPeriod(period);
+                          widget.onIntervalChanged?.call(period);
                         },
                       ),
                     ),
@@ -202,7 +203,6 @@ class _IntervalToolBarState extends ConsumerState<IntervalToolBar> {
     if (periodChanged) {
       notifier.setPeriod(nextPeriod);
       widget.controller.setPeriod(nextPeriod);
-      widget.onIntervalChanged?.call(nextPeriod);
     }
   }
 }

@@ -431,6 +431,10 @@ class IndexPrice extends BaseIndicatorResult {
     } else {
       priceDataFiltered = priceData.sublist(priceData.length - days);
     }
+    if (priceDataFiltered.isEmpty ||
+        priceDataFiltered.first.closePrice == 0.0) {
+      return 0.0;
+    }
     final firstPrice = priceDataFiltered.first.closePrice;
     final lastPrice = priceDataFiltered.last.closePrice;
     return 100.0 * (lastPrice - firstPrice) / firstPrice; // in precents

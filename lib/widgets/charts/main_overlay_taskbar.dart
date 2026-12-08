@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:invest_agent/model/period_type.dart';
 import 'package:invest_agent/model/asset_config.dart';
+import 'package:invest_agent/model/period_type.dart';
 import 'package:invest_agent/model/results/indicator/price_result.dart';
 import 'package:invest_agent/utils/choice_chart_parameter.dart';
 import 'package:invest_agent/widgets/utils/math_icons.dart';
@@ -29,29 +29,31 @@ class MainOverlayTaskbar extends ConsumerStatefulWidget {
     required this.selectedChartStyle,
     required this.onPeriodChange,
     required this.onIndicatorChange,
-    required this.onChartStyleChange});
+    required this.onChartStyleChange,
+  });
 
   @override
   ConsumerState<MainOverlayTaskbar> createState() => _OverlayTaskbarState();
 }
 
-class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar>{
+class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar> {
   bool _showIndicatorSelector = false;
   bool _showPeriodSelector = false;
   bool _showChartStyleSelector = false;
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             _buildChartStyleSelector(),
-            if (widget.onChartStyleChange != null) const SizedBox(width: 8,),
-            _buildPeriodSelector(),
-            if (widget.onPeriodChange != null) const SizedBox(width: 8,),
+            if (widget.onChartStyleChange != null) const SizedBox(width: 8),
+            if (widget.onPeriodChange != null) _buildPeriodSelector(),
+            if (widget.onPeriodChange != null) const SizedBox(width: 8),
             _buildIndicatorSelector(),
           ],
         ),
@@ -66,8 +68,8 @@ class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar>{
 
     if (!_showPeriodSelector) {
       return TextButton(
-          onPressed: () => setState(() => _showPeriodSelector = true),
-          child: Text(widget.selectedPeriod.value)
+        onPressed: () => setState(() => _showPeriodSelector = true),
+        child: Text(widget.selectedPeriod.value),
       );
     }
 
@@ -77,9 +79,9 @@ class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar>{
       widget.selectedPeriod,
       PeriodType.values,
       (PeriodType period) {
-        setState(() => _showPeriodSelector = false );
+        setState(() => _showPeriodSelector = false);
         widget.onPeriodChange?.call(period);
-      }
+      },
     );
   }
 
@@ -103,7 +105,8 @@ class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar>{
         widget.onChartStyleChange?.call(chartStyle);
       },
       iconBuilder: (style) {
-        return Row(mainAxisSize: MainAxisSize.min,
+        return Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             style.icon,
             const SizedBox(width: 8),
@@ -131,7 +134,7 @@ class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar>{
       widget.selectedIndicator,
       indicators,
       (Indicator indicator) {
-        setState(() => _showIndicatorSelector = false );
+        setState(() => _showIndicatorSelector = false);
         widget.onIndicatorChange?.call(indicator);
       },
     );
@@ -141,15 +144,26 @@ class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar>{
     if (widget.priceData == null) return Container();
 
     final currentPrice = widget.priceData?.getCurrent().toStringAsFixed(3);
-    final priceChange = widget.priceData?.getChangeFor(widget.selectedPeriod.days);
+    final priceChange = widget.priceData?.getChangeFor(
+      widget.selectedPeriod.days,
+    );
     final priceChangeStr = priceChange?.toStringAsFixed(2);
-    final color = priceChange != null && priceChange < 0 ? Colors.red : Colors.green;
+    final color = priceChange != null && priceChange < 0
+        ? Colors.red
+        : Colors.green;
 
-    return Column( children: [
-      if (widget.asset != null)
-        Text("${widget.asset?.symbol} - ${widget.selectedPeriod} - ${widget.asset?.currency.code}",
-          style: TextStyle(color: Colors.white.withAlpha(128))),
-      Text("$currentPrice ($priceChangeStr%)", style: TextStyle(color: color)),
-    ]);
+    return Column(
+      children: [
+        if (widget.asset != null)
+          Text(
+            "${widget.asset?.symbol} - ${widget.selectedPeriod} - ${widget.asset?.currency.code}",
+            style: TextStyle(color: Colors.white.withAlpha(128)),
+          ),
+        Text(
+          "$currentPrice ($priceChangeStr%)",
+          style: TextStyle(color: color),
+        ),
+      ],
+    );
   }
 }
