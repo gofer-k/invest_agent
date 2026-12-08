@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 import 'package:invest_agent/model/cache_schema.dart';
 import 'package:invest_agent/model/results/indicator/price_result.dart';
-import 'package:invest_agent/themes/app_themes.dart';
 import 'package:invest_agent/widgets/charts/controllers/time_controller.dart';
 import 'package:invest_agent/widgets/charts/overlay_chart.dart';
 import 'package:invest_agent/widgets/charts/overlay_tooltip_marker.dart';
@@ -15,8 +13,9 @@ import '../../model/multi_chart_schema.dart';
 import '../../model/period_type.dart';
 import '../../model/portfolio_schema.dart';
 import '../../providers/portfolio_provider.dart';
-import '../utils/tap_button.dart';
+import '../../providers/time_intervals_session.dart';
 import 'controllers/crosshair_controller.dart';
+import 'interval_toolbar.dart';
 import 'overlay_price_chart.dart';
 
 class MultiChartView2 extends ConsumerStatefulWidget {
@@ -46,46 +45,20 @@ class MultiChartView2 extends ConsumerStatefulWidget {
 }
 
 class _MultiChartView2State extends ConsumerState<MultiChartView2> {
-  static final DateFormat _rangeDateFormat = DateFormat('yyyy-MM-dd');
-
   TimeController? _chartController;
   CrosshairController? _crosshairController;
 
-  late List<PeriodType> _availableIntervals;
-  late PeriodType _selectedPeriod;
   final ChartStyle _priceChartStyle = ChartStyle.line;
   Cache? _lastFeatureConfig;
 
   @override
   void initState() {
     super.initState();
-    _availableIntervals = PeriodType.sanitizeIntervals(
-      PeriodType.defaultChartIntervals,
-    );
-    _selectedPeriod = PeriodType.resolveSelectedPeriod(
-      widget.initialInterval,
-      PeriodType.defaultChartIntervals,
-    );
   }
 
   @override
   void didUpdateWidget(MultiChartView2 oldWidget) {
     super.didUpdateWidget(oldWidget);
-
-    _availableIntervals = PeriodType.sanitizeIntervals(
-      PeriodType.defaultChartIntervals,
-    );
-    if (!_availableIntervals.contains(_selectedPeriod)) {
-      _selectedPeriod = _availableIntervals.first;
-      _chartController?.setPeriod(_selectedPeriod);
-    }
-
-    if (widget.initialInterval != oldWidget.initialInterval &&
-        _availableIntervals.contains(widget.initialInterval) &&
-        _selectedPeriod != widget.initialInterval) {
-      _selectedPeriod = widget.initialInterval;
-      _chartController?.setPeriod(_selectedPeriod);
-    }
 
     if (widget.featureConfig != oldWidget.featureConfig) {
       _chartController?.dispose();
@@ -101,95 +74,6 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
     _chartController?.dispose();
     _crosshairController?.dispose();
     super.dispose();
-  }
-
-  void _selectPeriod(PeriodType period) {
-    setState(() {
-      _selectedPeriod = period;
-    });
-    _chartController?.setPeriod(period);
-    widget.onIntervalChanged?.call(period);
-  }
-
-  Future<void> _showCustomizeIntervalsDialog() async {
-    final selected = Set<PeriodType>.from(_availableIntervals);
-    final updated = await showDialog<List<PeriodType>>(
-      context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text('Customize chart intervals'),
-              content: SizedBox(
-                width: 280,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final period in PeriodType.customizableIntervals)
-                        CheckboxListTile(
-                          dense: true,
-                          title: Text(period.label),
-                          value: selected.contains(period),
-                          onChanged: (checked) {
-                            if (checked == true) {
-                              setDialogState(() => selected.add(period));
-                            } else if (selected.length > 1) {
-                              setDialogState(() => selected.remove(period));
-                            }
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    setDialogState(() {
-                      selected
-                        ..clear()
-                        ..addAll(PeriodType.defaultChartIntervals);
-                    });
-                  },
-                  child: const Text('Reset'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    final ordered = PeriodType.customizableIntervals
-                        .where(selected.contains)
-                        .toList();
-                    Navigator.of(dialogContext).pop(ordered);
-                  },
-                  child: const Text('Apply'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    if (!mounted || updated == null || updated.isEmpty) return;
-
-    final nextPeriod = PeriodType.resolveSelectedPeriod(
-      _selectedPeriod,
-      updated,
-    );
-    final periodChanged = nextPeriod != _selectedPeriod;
-    setState(() {
-      _availableIntervals = updated;
-      _selectedPeriod = nextPeriod;
-    });
-    if (periodChanged) {
-      _chartController?.setPeriod(nextPeriod);
-      widget.onIntervalChanged?.call(nextPeriod);
-    }
-    widget.onIntervalsCustomized?.call(List.unmodifiable(updated));
   }
 
   List<DateTime> _buildDomain(List<IndexPrice> prices) {
@@ -245,6 +129,13 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
       indicatorConfig: priceIndicator,
     );
 
+    final sessionState = ref.watch(
+      timeIntervalsSessionProvider(
+        widget.initialInterval,
+        widget.allowIntervalCustomization,
+      ),
+    );
+
     return pricesAsync.when(
       data: (prices) {
         if (prices.isEmpty) {
@@ -260,7 +151,7 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
             _lastFeatureConfig != widget.featureConfig) {
           _chartController?.dispose();
           _chartController = TimeController(
-            periodType: _selectedPeriod,
+            periodType: sessionState.selectedPeriod,
             domain: domain,
           );
           if (widget.showCrosshair && _crosshairController == null) {
@@ -273,7 +164,11 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
 
         return Column(
           children: [
-            _buildIntervalToolbar(context, controller),
+            IntervalToolBar(
+              controller: controller,
+              allowIntervalCustomization: widget.allowIntervalCustomization,
+              initialPeriod: widget.initialInterval,
+            ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -388,89 +283,6 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
       },
       error: (err, stack) => Center(child: Text('Error: $err')),
       loading: () => const Center(child: CircularProgressIndicator()),
-    );
-  }
-
-  Widget _buildIntervalToolbar(
-    BuildContext context,
-    TimeController controller,
-  ) {
-    final theme = Theme.of(context);
-    final appTheme = theme.extension<AppTheme>();
-    final accentColor = appTheme?.indicatorRate ?? theme.colorScheme.primary;
-    final barColor =
-        appTheme?.barColor ??
-        (theme.brightness == Brightness.dark
-            ? const Color(0xFF2B2D30)
-            : const Color(0xFFF2F2F2));
-    final borderColor = appTheme?.borderColor ?? theme.dividerColor;
-
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: barColor,
-        border: Border(bottom: BorderSide(color: borderColor, width: 1)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  Text(
-                    'Interval:',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.textTheme.bodySmall?.color?.withValues(
-                        alpha: 0.75,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  for (final period in _availableIntervals)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: TapButton(
-                        label: period.label,
-                        isSelected: period == _selectedPeriod,
-                        accentColor: accentColor,
-                        onTap: () => _selectPeriod(period),
-                      ),
-                    ),
-                  if (widget.allowIntervalCustomization)
-                    IconButton(
-                      icon: const Icon(Icons.tune, size: 18),
-                      tooltip: 'Customize intervals',
-                      padding: const EdgeInsets.all(4),
-                      constraints: const BoxConstraints(
-                        minWidth: 28,
-                        minHeight: 28,
-                      ),
-                      onPressed: _showCustomizeIntervalsDialog,
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) {
-              final startText = _rangeDateFormat.format(
-                controller.visibleStart,
-              );
-              final endText = _rangeDateFormat.format(controller.visibleEnd);
-              return Text(
-                '$startText – $endText',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontFamily: 'monospace',
-                ),
-              );
-            },
-          ),
-        ],
-      ),
     );
   }
 
