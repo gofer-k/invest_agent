@@ -38,6 +38,25 @@ enum PeriodType {
     PeriodType.max,
   ];
 
+  static List<PeriodType> sanitizeIntervals(List<PeriodType> intervals) {
+    final filtered = intervals
+        .where((period) => period != PeriodType.empty)
+        .toList();
+    return filtered.isNotEmpty
+        ? filtered
+        : List<PeriodType>.from(PeriodType.defaultChartIntervals);
+  }
+
+  static PeriodType resolveSelectedPeriod(
+    PeriodType candidate,
+    List<PeriodType> available,
+  ) {
+    if (available.contains(candidate)) {
+      return candidate;
+    }
+    return available.first;
+  }
+
   String get label => value.toUpperCase();
 
   @override

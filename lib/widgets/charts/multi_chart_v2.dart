@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -16,6 +15,7 @@ import '../../model/multi_chart_schema.dart';
 import '../../model/period_type.dart';
 import '../../model/portfolio_schema.dart';
 import '../../providers/portfolio_provider.dart';
+import '../utils/tap_button.dart';
 import 'controllers/crosshair_controller.dart';
 import 'overlay_price_chart.dart';
 
@@ -24,7 +24,6 @@ class MultiChartView2 extends ConsumerStatefulWidget {
   final double chartHeight;
   final bool showCrosshair;
   final int prefixDomain;
-  final List<PeriodType> intervals;
   final PeriodType initialInterval;
   final bool allowIntervalCustomization;
   final ValueChanged<PeriodType>? onIntervalChanged;
@@ -36,7 +35,6 @@ class MultiChartView2 extends ConsumerStatefulWidget {
     required this.chartHeight,
     this.showCrosshair = true,
     this.prefixDomain = 20, // 20 days before visualize a result data.
-    this.intervals = PeriodType.defaultChartIntervals,
     this.initialInterval = PeriodType.year,
     this.allowIntervalCustomization = true,
     this.onIntervalChanged,
@@ -61,45 +59,25 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
   @override
   void initState() {
     super.initState();
-    _availableIntervals = _sanitizeIntervals(widget.intervals);
-    _selectedPeriod = _resolveSelectedPeriod(
-      widget.initialInterval,
-      _availableIntervals,
+    _availableIntervals = PeriodType.sanitizeIntervals(
+      PeriodType.defaultChartIntervals,
     );
-  }
-
-  List<PeriodType> _sanitizeIntervals(List<PeriodType> intervals) {
-    final filtered = intervals
-        .where((period) => period != PeriodType.empty)
-        .toList();
-    return filtered.isNotEmpty
-        ? filtered
-        : List<PeriodType>.from(PeriodType.defaultChartIntervals);
-  }
-
-  PeriodType _resolveSelectedPeriod(
-    PeriodType candidate,
-    List<PeriodType> available,
-  ) {
-    if (available.contains(candidate)) {
-      return candidate;
-    }
-    return available.first;
+    _selectedPeriod = PeriodType.resolveSelectedPeriod(
+      widget.initialInterval,
+      PeriodType.defaultChartIntervals,
+    );
   }
 
   @override
   void didUpdateWidget(MultiChartView2 oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (!const ListEquality<PeriodType>().equals(
-      widget.intervals,
-      oldWidget.intervals,
-    )) {
-      _availableIntervals = _sanitizeIntervals(widget.intervals);
-      if (!_availableIntervals.contains(_selectedPeriod)) {
-        _selectedPeriod = _availableIntervals.first;
-        _chartController?.setPeriod(_selectedPeriod);
-      }
+    _availableIntervals = PeriodType.sanitizeIntervals(
+      PeriodType.defaultChartIntervals,
+    );
+    if (!_availableIntervals.contains(_selectedPeriod)) {
+      _selectedPeriod = _availableIntervals.first;
+      _chartController?.setPeriod(_selectedPeriod);
     }
 
     if (widget.initialInterval != oldWidget.initialInterval &&
@@ -198,7 +176,10 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
 
     if (!mounted || updated == null || updated.isEmpty) return;
 
-    final nextPeriod = _resolveSelectedPeriod(_selectedPeriod, updated);
+    final nextPeriod = PeriodType.resolveSelectedPeriod(
+      _selectedPeriod,
+      updated,
+    );
     final periodChanged = nextPeriod != _selectedPeriod;
     setState(() {
       _availableIntervals = updated;
@@ -450,7 +431,7 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
                   for (final period in _availableIntervals)
                     Padding(
                       padding: const EdgeInsets.only(right: 4),
-                      child: _IntervalButton(
+                      child: TapButton(
                         label: period.label,
                         isSelected: period == _selectedPeriod,
                         accentColor: accentColor,
@@ -507,49 +488,5 @@ class _MultiChartView2State extends ConsumerState<MultiChartView2> {
     DateTime? endDate,
   ) {
     return priceData.getMin(startDate, endDate);
-  }
-}
-
-class _IntervalButton extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final Color accentColor;
-  final VoidCallback onTap;
-
-  const _IntervalButton({
-    required this.label,
-    required this.isSelected,
-    required this.accentColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? accentColor.withValues(alpha: 0.2)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: isSelected
-                ? accentColor
-                : theme.dividerColor.withValues(alpha: 0.5),
-          ),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? accentColor : theme.textTheme.bodyMedium?.color,
-          ),
-        ),
-      ),
-    );
   }
 }
