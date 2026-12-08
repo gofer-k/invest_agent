@@ -210,6 +210,24 @@ class MultiChartConfigSchema extends CacheSchema {
   int get hashCode => runtimeType.hashCode;
 }
 
+class MultiChartKey {
+  final int featureId;
+  final MultiChartFeatureType type;
+
+  const MultiChartKey({required this.featureId, required this.type});
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is MultiChartKey &&
+        other.featureId == featureId &&
+        other.type == type;
+  }
+
+  @override
+  int get hashCode => featureId.hashCode ^ type.hashCode;
+}
+
 class MultiChartConfig extends Cache {
   static int defaultId = -1;
 
@@ -220,6 +238,18 @@ class MultiChartConfig extends Cache {
   final PeriodType periodType;
   final Cache feature;
   final MultiChartFeatureType chartType;
+
+  MultiChartKey get key =>
+      MultiChartKey(featureId: feature.getId(), type: chartType);
+
+  ChartConfig get mainChart => charts.firstWhere((e) => e.mainChart);
+
+  List<ChartConfig> get overlayCharts =>
+      charts.where((e) => !e.mainChart).toList();
+
+  bool get hasPriceChart =>
+      charts.firstWhere((e) => e.mainChart).indicatorConfig.drawingType ==
+      IndicatorType.price;
 
   MultiChartConfig({
     required this.id,
@@ -239,7 +269,7 @@ class MultiChartConfig extends Cache {
     PeriodType? newPeriodType,
     List<ChartConfig>? newCharts,
   }) {
-    var newChartTYpe = MultiChartFeatureType.empty;
+    MultiChartFeatureType? newChartTYpe;
     if (newFeature != null) {
       if (newFeature is AssetConfig) {
         newChartTYpe = MultiChartFeatureType.asset;
@@ -255,7 +285,7 @@ class MultiChartConfig extends Cache {
       activeChart: newActiveChart ?? activeChart,
       periodType: newPeriodType ?? periodType,
       charts: newCharts ?? charts,
-      chartType: newChartTYpe,
+      chartType: newChartTYpe ?? chartType,
     );
   }
 
@@ -354,15 +384,6 @@ class MultiChartConfig extends Cache {
     return '$assetName $periodType $chartStyle $indicatorName';
   }
 
-  ChartConfig get mainChart => charts.firstWhere((e) => e.mainChart);
-
-  List<ChartConfig> get overlayCharts =>
-      charts.where((e) => !e.mainChart).toList();
-
-  bool get hasPriceChart =>
-      charts.firstWhere((e) => e.mainChart).indicatorConfig.drawingType ==
-      IndicatorType.price;
-
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -383,18 +404,19 @@ class MultiChartConfig extends Cache {
     feature,
     title,
     periodType,
+    chartType,
     const ListEquality().hash(charts),
   );
 
   @override
   List<Object?> get props => [
     id,
+    activeChart,
     feature,
     title,
     periodType,
-    activeChart,
-    charts,
     chartType,
+    charts,
   ];
 
   @override

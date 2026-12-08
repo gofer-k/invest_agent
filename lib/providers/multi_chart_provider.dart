@@ -14,24 +14,12 @@ part 'multi_chart_provider.g.dart';
 @immutable
 class MultiChartNotifierState {
   final List<MultiChartConfig> cachedCharts;
-  final PeriodType periodType;
-  final ChartStyle chartStyle;
-  const MultiChartNotifierState({
-    this.periodType = PeriodType.year,
-    this.cachedCharts = const [],
-    this.chartStyle = ChartStyle.line,
-  });
 
-  MultiChartNotifierState copyWith({
-    PeriodType? periodTypeCache,
-    ChartStyle? chartStyle,
-    List<MultiChartConfig>? cache,
-  }) {
-    return MultiChartNotifierState(
-      periodType: periodTypeCache ?? periodType,
-      chartStyle: chartStyle ?? this.chartStyle,
-      cachedCharts: cache ?? cachedCharts,
-    );
+  const MultiChartNotifierState({this.cachedCharts = const []});
+
+  MultiChartNotifierState copyWith({List<MultiChartConfig>? newCache}) {
+    if (newCache == null) return this;
+    return MultiChartNotifierState(cachedCharts: newCache);
   }
 
   List<MultiChartConfig> getItems() => cachedCharts;
@@ -56,12 +44,7 @@ class MultiChartNotifier extends _$MultiChartNotifier {
   }
 
   @override
-  MultiChartNotifierState build([
-    CacheKeyType? type,
-    PeriodType? periodType,
-    ChartStyle? chartStyle,
-    bool? keepAlive,
-  ]) {
+  MultiChartNotifierState build([CacheKeyType? type, bool? keepAlive]) {
     if (keepAlive == true) ref.keepAlive();
 
     final pathAsync = ref.watch(
@@ -80,9 +63,8 @@ class MultiChartNotifier extends _$MultiChartNotifier {
         );
 
         return MultiChartNotifierState(
-          periodType: periodType ?? PeriodType.year,
-          chartStyle: chartStyle ?? ChartStyle.line,
-          cachedCharts: _filter(cacheAsync.value ?? const []),
+          // cachedCharts: _filter(cacheAsync.value ?? const []),
+          cachedCharts: cacheAsync.value ?? const [],
         );
       },
       orElse: () {
@@ -90,19 +72,6 @@ class MultiChartNotifier extends _$MultiChartNotifier {
         return const MultiChartNotifierState();
       },
     );
-  }
-
-  List<MultiChartConfig> _filter(List<MultiChartConfig> items) {
-    var charts = items;
-    if (periodType != null) {
-      charts = charts.where((c) => c.periodType == periodType).toList();
-    }
-    if (chartStyle != null) {
-      charts = charts
-          .where((c) => c.mainChart.chartStyle == chartStyle)
-          .toList();
-    }
-    return charts;
   }
 
   Future<List<MultiChartConfig>> fetchAll() async {
@@ -120,7 +89,8 @@ class MultiChartNotifier extends _$MultiChartNotifier {
         .fetchAll();
 
     if (!ref.mounted) return items;
-    state = state.copyWith(cache: _filter(items));
+    // state = state.copyWith(newCache: _filter(items));
+    state = state.copyWith(newCache: items);
     return items;
   }
 
@@ -192,12 +162,37 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     await fetchAll();
   }
 
-  Future<void> changePeriodType(PeriodType periodType) async {
-    state = state.copyWith(periodTypeCache: periodType);
+  Future<void> changePeriodType(
+    MultiChartKey key,
+    PeriodType periodType,
+  ) async {
+    final toUpdateCharts = state.cachedCharts.where(
+      (multiChart) => multiChart.key == key,
+    );
+    for (final chart in toUpdateCharts) {
+      final newChart = chart.copyWith(newPeriodType: periodType);
+      await updateMultiChart(newChart);
+    }
   }
 
-  Future<void> changeChartStyle(ChartStyle style) async {
-    state = state.copyWith(chartStyle: style);
+  Future<void> changeChartStyle(MultiChartKey key, ChartStyle style) async {
+    final toUpdateCharts = state.cachedCharts.where(
+      (multiChart) => multiChart.key == key,
+    );
+    for (final chart in toUpdateCharts) {
+      if (chart.hasPriceChart) {
+        final newMainChart = chart.mainChart.copyWith(drawingType: style);
+        final mainChartIdx = chart.charts.indexWhere(
+          (c) => c == chart.mainChart,
+        );
+        if (mainChartIdx != -1) {
+          final updatedCharts = List<ChartConfig>.from(chart.charts);
+          updatedCharts[mainChartIdx] = newMainChart;
+          final newChart = chart.copyWith(newCharts: updatedCharts);
+          await updateMultiChart(newChart);
+        }
+      }
+    }
   }
 }
 
@@ -215,14 +210,19 @@ List<MultiChartConfig> multiChartsBy(
   Ref ref,
   CacheKeyType? type,
   AssetConfig asset,
-  PeriodType periodType,
-  ChartStyle style,
 ) {
   final charts = ref.watch(
-    multiChartProvider(type, periodType, style).select((s) => s.cachedCharts),
+    multiChartProvider(type).select((s) => s.cachedCharts),
   );
   final filteredCharts = charts
-      .where((chart) => chart.feature.getId() == asset.id)
+      .where(
+        (chart) =>
+            chart.key ==
+            MultiChartKey(
+              featureId: asset.id,
+              type: MultiChartFeatureType.asset,
+            ),
+      )
       .map((chart) => chart.copyWith(newFeature: asset))
       .toList();
   return filteredCharts;

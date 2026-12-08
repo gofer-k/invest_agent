@@ -58,7 +58,7 @@ final class PriceControllerProvider
   }
 }
 
-String _$priceControllerHash() => r'42519fc3816fe48bfa1442dd3a4cca9364c22ae9';
+String _$priceControllerHash() => r'c86bed65aceb6a17d4a26d00dd63780634358e68';
 
 final class PriceControllerFamily extends $Family
     with

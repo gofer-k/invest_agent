@@ -16,7 +16,7 @@ final class MultiChartNotifierProvider
     extends $NotifierProvider<MultiChartNotifier, MultiChartNotifierState> {
   MultiChartNotifierProvider._({
     required MultiChartNotifierFamily super.from,
-    required (CacheKeyType?, PeriodType?, ChartStyle?, bool?) super.argument,
+    required (CacheKeyType?, bool?) super.argument,
   }) : super(
          retry: null,
          name: r'multiChartProvider',
@@ -59,7 +59,7 @@ final class MultiChartNotifierProvider
 }
 
 String _$multiChartNotifierHash() =>
-    r'd3f3441b6b8a014bb18393348da6dbd5fa67b340';
+    r'706878f56b1378072a68f9c2b8f1a3d72aff3c3a';
 
 final class MultiChartNotifierFamily extends $Family
     with
@@ -68,7 +68,7 @@ final class MultiChartNotifierFamily extends $Family
           MultiChartNotifierState,
           MultiChartNotifierState,
           MultiChartNotifierState,
-          (CacheKeyType?, PeriodType?, ChartStyle?, bool?)
+          (CacheKeyType?, bool?)
         > {
   MultiChartNotifierFamily._()
     : super(
@@ -79,34 +79,19 @@ final class MultiChartNotifierFamily extends $Family
         isAutoDispose: true,
       );
 
-  MultiChartNotifierProvider call([
-    CacheKeyType? type,
-    PeriodType? periodType,
-    ChartStyle? chartStyle,
-    bool? keepAlive,
-  ]) => MultiChartNotifierProvider._(
-    argument: (type, periodType, chartStyle, keepAlive),
-    from: this,
-  );
+  MultiChartNotifierProvider call([CacheKeyType? type, bool? keepAlive]) =>
+      MultiChartNotifierProvider._(argument: (type, keepAlive), from: this);
 
   @override
   String toString() => r'multiChartProvider';
 }
 
 abstract class _$MultiChartNotifier extends $Notifier<MultiChartNotifierState> {
-  late final _$args =
-      ref.$arg as (CacheKeyType?, PeriodType?, ChartStyle?, bool?);
+  late final _$args = ref.$arg as (CacheKeyType?, bool?);
   CacheKeyType? get type => _$args.$1;
-  PeriodType? get periodType => _$args.$2;
-  ChartStyle? get chartStyle => _$args.$3;
-  bool? get keepAlive => _$args.$4;
+  bool? get keepAlive => _$args.$2;
 
-  MultiChartNotifierState build([
-    CacheKeyType? type,
-    PeriodType? periodType,
-    ChartStyle? chartStyle,
-    bool? keepAlive,
-  ]);
+  MultiChartNotifierState build([CacheKeyType? type, bool? keepAlive]);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -120,10 +105,7 @@ abstract class _$MultiChartNotifier extends $Notifier<MultiChartNotifierState> {
               Object?,
               Object?
             >;
-    return element.handleCreate(
-      ref,
-      () => build(_$args.$1, _$args.$2, _$args.$3, _$args.$4),
-    );
+    return element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
   }
 }
 
@@ -223,8 +205,7 @@ final class MultiChartsByProvider
     with $Provider<List<MultiChartConfig>> {
   MultiChartsByProvider._({
     required MultiChartsByFamily super.from,
-    required (CacheKeyType?, AssetConfig, PeriodType, ChartStyle)
-    super.argument,
+    required (CacheKeyType?, AssetConfig) super.argument,
   }) : super(
          retry: null,
          name: r'multiChartsByProvider',
@@ -251,15 +232,8 @@ final class MultiChartsByProvider
 
   @override
   List<MultiChartConfig> create(Ref ref) {
-    final argument =
-        this.argument as (CacheKeyType?, AssetConfig, PeriodType, ChartStyle);
-    return multiChartsBy(
-      ref,
-      argument.$1,
-      argument.$2,
-      argument.$3,
-      argument.$4,
-    );
+    final argument = this.argument as (CacheKeyType?, AssetConfig);
+    return multiChartsBy(ref, argument.$1, argument.$2);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -281,13 +255,13 @@ final class MultiChartsByProvider
   }
 }
 
-String _$multiChartsByHash() => r'323ed8047ac53cf3fa37e254be7f9052d35ca7bc';
+String _$multiChartsByHash() => r'7fa37ea647c1ee16732d775960ccf0ad1ac2cbb5';
 
 final class MultiChartsByFamily extends $Family
     with
         $FunctionalFamilyOverride<
           List<MultiChartConfig>,
-          (CacheKeyType?, AssetConfig, PeriodType, ChartStyle)
+          (CacheKeyType?, AssetConfig)
         > {
   MultiChartsByFamily._()
     : super(
@@ -298,15 +272,8 @@ final class MultiChartsByFamily extends $Family
         isAutoDispose: true,
       );
 
-  MultiChartsByProvider call(
-    CacheKeyType? type,
-    AssetConfig asset,
-    PeriodType periodType,
-    ChartStyle style,
-  ) => MultiChartsByProvider._(
-    argument: (type, asset, periodType, style),
-    from: this,
-  );
+  MultiChartsByProvider call(CacheKeyType? type, AssetConfig asset) =>
+      MultiChartsByProvider._(argument: (type, asset), from: this);
 
   @override
   String toString() => r'multiChartsByProvider';
