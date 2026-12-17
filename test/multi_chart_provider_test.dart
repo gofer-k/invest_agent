@@ -87,7 +87,7 @@ void main() {
             indicatorConfig: Indicator(
               id: 0,
               name: "SMA",
-              drawingType: IndicatorType.sma,
+              type: IndicatorType.sma,
               parameters: {"window": 20},
             ),
           ),
@@ -120,7 +120,7 @@ void main() {
       );
       expect(state.cachedCharts.first.charts.last.indicatorConfig.id, 0);
       expect(
-        state.cachedCharts.first.charts.last.indicatorConfig.drawingType,
+        state.cachedCharts.first.charts.last.indicatorConfig.type,
         IndicatorType.sma,
       );
 
