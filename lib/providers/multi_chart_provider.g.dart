@@ -255,7 +255,7 @@ final class MultiChartsByProvider
   }
 }
 
-String _$multiChartsByHash() => r'7fa37ea647c1ee16732d775960ccf0ad1ac2cbb5';
+String _$multiChartsByHash() => r'05e805330799094f26e8024e1235268e5d7b1b58';
 
 final class MultiChartsByFamily extends $Family
     with
