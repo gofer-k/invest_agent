@@ -12,7 +12,7 @@ void main() {
       expect(strategy.id, equals(Strategy.defaultId));
       expect(strategy.drawingType, equals(StrategyType.meanReversion));
       expect(strategy.name, isEmpty);
-      expect(strategy.indicator.drawingType, equals(IndicatorType.undefined));
+      expect(strategy.indicator.type, equals(IndicatorType.undefined));
     });
 
     test('should correctly instantiate fromMap', () {
@@ -33,7 +33,7 @@ void main() {
       expect(strategy.id, 1);
       expect(strategy.name, params["name"]);
       expect(strategy.asset.id, 20);
-      expect(strategy.indicator.drawingType, IndicatorType.sma);
+      expect(strategy.indicator.type, IndicatorType.sma);
       expect(strategy.indicator.parameters['window']['value'], "50");
     });
 
@@ -41,7 +41,7 @@ void main() {
       final indicator = Indicator(
         id: 1,
         name: 'sma',
-        drawingType: IndicatorType.sma,
+        type: IndicatorType.sma,
         parameters: {
           "window": {"value": "20"},
         },

@@ -88,7 +88,7 @@ void main() {
           schema.Indicator(
             id: 1,
             name: 'SMA 20',
-            drawingType: schema.IndicatorType.sma,
+            type: schema.IndicatorType.sma,
             parameters: {'window': 20},
           ),
         ];
@@ -128,7 +128,7 @@ void main() {
         final requestIndicator = schema.Indicator(
           id: 1,
           name: 'T',
-          drawingType: schema.IndicatorType.sma,
+          type: schema.IndicatorType.sma,
           parameters: {},
         );
 
@@ -200,7 +200,7 @@ void main() {
         final requestIndicator = schema.Indicator(
           id: 1,
           name: 'T',
-          drawingType: schema.IndicatorType.sma,
+          type: schema.IndicatorType.sma,
           parameters: {},
         );
         // Initialize with mock data by pushing to stream

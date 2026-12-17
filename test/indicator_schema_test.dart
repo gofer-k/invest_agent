@@ -31,7 +31,7 @@ void main() {
       final indicator = Indicator(
         id: 1,
         name: "RSI",
-        drawingType: IndicatorType.rsi,
+        type: IndicatorType.rsi,
         parameters: parameters,
       );
 
@@ -58,7 +58,7 @@ void main() {
       final indicator = Indicator(
         id: 2,
         name: "Simple",
-        drawingType: IndicatorType.undefined,
+        type: IndicatorType.undefined,
         parameters: {"period": 14, "active": true},
       );
 
@@ -72,7 +72,7 @@ void main() {
       final indicator = Indicator(
         id: 3,
         name: "EmptyParam",
-        drawingType: IndicatorType.undefined,
+        type: IndicatorType.undefined,
         parameters: {},
       );
 
@@ -85,7 +85,7 @@ void main() {
         final indicator = Indicator(
           id: 4,
           name: "HexTest",
-          drawingType: IndicatorType.undefined,
+          type: IndicatorType.undefined,
           parameters: {
             "hex_code": {"value": "#FFFFFF", "type": "string"},
           },

@@ -42,7 +42,7 @@ class _IndicatorsPanelState extends ConsumerState<IndicatorsPanel> {
                 child: ListTile(
                   title: Text(indicator.name),
                   subtitle: Text(
-                    indicator.drawingType.name,
+                    indicator.type.name,
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: _buildTrailingActions(context, indicator),

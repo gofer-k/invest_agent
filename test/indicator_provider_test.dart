@@ -69,7 +69,7 @@ void main() {
         Indicator(
           id: 0,
           name: 'SMA 20',
-          drawingType: IndicatorType.sma,
+          type: IndicatorType.sma,
           parameters: {'window': 20},
         ),
       );
@@ -84,12 +84,7 @@ void main() {
       container.read(indicatorProvider(testPath));
       final notifier = container.read(indicatorProvider(testPath).notifier);
       await notifier.addEntry(
-        Indicator(
-          id: 0,
-          name: 'Old',
-          drawingType: IndicatorType.sma,
-          parameters: {},
-        ),
+        Indicator(id: 0, name: 'Old', type: IndicatorType.sma, parameters: {}),
       );
 
       var state = container.read(indicatorProvider(testPath));
@@ -99,7 +94,7 @@ void main() {
         Indicator(
           id: savedIndicator.id,
           name: 'New',
-          drawingType: IndicatorType.sma,
+          type: IndicatorType.sma,
           parameters: {
             'p': [1],
           },
@@ -119,7 +114,7 @@ void main() {
         Indicator(
           id: 0,
           name: 'T1',
-          drawingType: IndicatorType.undefined,
+          type: IndicatorType.undefined,
           parameters: {},
         ),
       );

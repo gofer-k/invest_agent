@@ -24,6 +24,7 @@ enum RsiParam {
   lowerLevel("lower level");
 
   final String name;
+
   const RsiParam(this.name);
 }
 
@@ -71,7 +72,7 @@ class RsiResult extends BaseIndicatorResult {
     final config = Indicator(
       id: protoResult.config.id,
       name: protoResult.config.name,
-      drawingType: type,
+      type: type,
       parameters:
           protoResult.config.parameters.toProto3Json() as Map<String, dynamic>,
     );

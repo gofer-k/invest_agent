@@ -59,7 +59,7 @@ class StrategyConfigMeanReversion extends ConsumerWidget {
                     notifier.save(currentStrategy.copyWith(newIndicator: ind)),
                 // choiceType: currentStrategy.indicator,
                 choiceType: indicators.firstWhere(
-                  (e) => e.drawingType == currentStrategy.indicator.drawingType,
+                  (e) => e.type == currentStrategy.indicator.type,
                   orElse: () => currentStrategy.indicator,
                 ),
                 choices: indicators,

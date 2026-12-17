@@ -44,7 +44,7 @@ class _IndicatorDialogState extends ConsumerState<IndicatorDialog> {
   void initState() {
     super.initState();
     controllerName = TextEditingController(text: widget.indicator?.name ?? '');
-    _selectedType = widget.indicator?.drawingType ?? IndicatorType.undefined;
+    _selectedType = widget.indicator?.type ?? IndicatorType.undefined;
     parameters = Map<String, dynamic>.from(widget.indicator?.parameters ?? {});
   }
 
@@ -133,7 +133,7 @@ class _IndicatorDialogState extends ConsumerState<IndicatorDialog> {
             final newIndicator = Indicator(
               id: widget.indicator?.id ?? -1,
               name: name,
-              drawingType: _selectedType,
+              type: _selectedType,
               parameters: parameters,
             );
             widget.onSave(newIndicator);

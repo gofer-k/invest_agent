@@ -59,7 +59,7 @@ final class TimeIntervalsSessionProvider
 }
 
 String _$timeIntervalsSessionHash() =>
-    r'8184a21191812c044f0349efff30c495f0759d95';
+    r'7b7b5974c9dcf017bd235d7aea49dde8ce622c4e';
 
 final class TimeIntervalsSessionFamily extends $Family
     with

@@ -107,7 +107,7 @@ class MeanReversionConfig extends Strategy {
         indicator = Indicator(
           id: 0, // Or extract if available
           name: typeStr.toUpperCase(),
-          drawingType: IndicatorType.values.firstWhere(
+          type: IndicatorType.values.firstWhere(
             (e) => e.name == typeStr,
             orElse: () => IndicatorType.undefined,
           ),
@@ -167,10 +167,7 @@ class MeanReversionConfig extends Strategy {
     "lookback_window": lookbackPeriod,
     "indicator": indicator.parameters.isNotEmpty
         ? [
-            {
-              indicator.drawingType.shortName.toLowerCase():
-                  indicator.parameters,
-            },
+            {indicator.type.shortName.toLowerCase(): indicator.parameters},
           ]
         : [],
   };

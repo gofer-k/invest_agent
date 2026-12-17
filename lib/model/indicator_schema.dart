@@ -65,7 +65,7 @@ class IndicatorSchema implements CacheSchema {
       VALUES (
       nextval('$sequenceName'),
       '${config.name}',
-      '${config.drawingType.name}', 
+      '${config.type.name}', 
       '${jsonEncode(config.parameters)}'
        ) ON CONFLICT(name) DO UPDATE SET
           type = excluded.type,
@@ -79,7 +79,7 @@ class IndicatorSchema implements CacheSchema {
     return '''
       UPDATE $tableName
       SET name = '${config.name}',
-          type = '${config.drawingType.name}',
+          type = '${config.type.name}',
           parameters = '${jsonEncode(config.parameters)}'
       WHERE id = ${config.id};
     ''';
@@ -106,7 +106,7 @@ typedef IndicatorKey = int;
 class Indicator extends Cache {
   final int id;
   final String name; // friendly an indicator's name
-  final IndicatorType drawingType; // an indicator's type
+  final IndicatorType type; // an indicator's type
   final Map<String, dynamic> parameters;
 
   static const String mainChart = "main_chart";
@@ -116,14 +116,14 @@ class Indicator extends Cache {
   Indicator({
     required this.id,
     required this.name,
-    required this.drawingType,
+    required this.type,
     required this.parameters,
   }) : super.from([]);
 
   CacheUniqueKey get uniqueKey {
     // Normalize parameters to ensure stability across gRPC/JSON round-trips
     final normalized = Cache.normalizeKey(parameters);
-    return "$name-$drawingType-${jsonEncode(normalized)}".hashCode;
+    return "$name-$type-${jsonEncode(normalized)}".hashCode;
   }
 
   @override
@@ -145,7 +145,7 @@ class Indicator extends Cache {
       return Indicator(
         id: item[0] as int,
         name: item[1] as String,
-        drawingType: jsonType,
+        type: jsonType,
         parameters: jsonParameters,
       );
     }
@@ -171,7 +171,7 @@ class Indicator extends Cache {
 
     return Indicator(
       id: item['id'] as int? ?? defaultId,
-      drawingType: type,
+      type: type,
       name: item['name'] as String? ?? '',
       parameters: item['parameters'] as Map<String, dynamic>? ?? {},
     );
@@ -181,7 +181,7 @@ class Indicator extends Cache {
   Map<String, dynamic> toMap() => {
     'id': id,
     'name': name,
-    'type': drawingType.name,
+    'type': type.name,
     // Persist using standard enum name (e.g. "sma")
     'parameters': parameters,
   };
@@ -226,7 +226,7 @@ class Indicator extends Cache {
     return Indicator(
       id: defaultId,
       name: '-',
-      drawingType: IndicatorType.undefined,
+      type: IndicatorType.undefined,
       parameters: {mainChart: false},
     );
   }
@@ -235,7 +235,7 @@ class Indicator extends Cache {
     return Indicator(
       id: priceId,
       name: 'Asset price',
-      drawingType: IndicatorType.price,
+      type: IndicatorType.price,
       parameters: {mainChart: true},
     );
   }
@@ -250,7 +250,7 @@ class Indicator extends Cache {
     return Indicator(
       id: id,
       name: newName ?? name,
-      drawingType: newType ?? drawingType,
+      type: newType ?? type,
       parameters: newParams,
     );
   }
@@ -294,7 +294,7 @@ class Indicator extends Cache {
   }
 
   bool isDefault() {
-    return id == -1 && drawingType == IndicatorType.undefined;
+    return id == -1 && type == IndicatorType.undefined;
   }
 
   bool isMainChart() {
@@ -308,18 +308,18 @@ class Indicator extends Cache {
           runtimeType == other.runtimeType &&
           id == other.id &&
           name == other.name &&
-          drawingType == other.drawingType &&
+          type == other.type &&
           const MapEquality().equals(parameters, other.parameters);
 
   @override
   int get hashCode =>
       id.hashCode ^
       name.hashCode ^
-      drawingType.hashCode ^
+      type.hashCode ^
       const MapEquality().hash(parameters);
 
   @override
-  List<Object?> get props => [id, name, drawingType, parameters];
+  List<Object?> get props => [id, name, type, parameters];
 
   @override
   int getId() => id;

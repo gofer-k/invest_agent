@@ -68,6 +68,7 @@ TradingServiceClient tradingClient(Ref ref) {
 class TradingServiceState {
   final String? error;
   final IndicatorResultMap cache;
+
   const TradingServiceState({this.cache = const {}, this.error});
 }
 
@@ -154,7 +155,7 @@ class TradingService extends _$TradingService {
 
     // Check for undefined types
     final validIndicators = indicators
-        .where((ind) => ind.drawingType != schema.IndicatorType.undefined)
+        .where((ind) => ind.type != schema.IndicatorType.undefined)
         .toList();
     if (validIndicators.isEmpty) {
       log(
@@ -190,7 +191,7 @@ class TradingService extends _$TradingService {
     final proto = $pb_inds.Indicator()
       ..id = indicator.id
       ..name = indicator.name
-      ..type = _toProtoIndicatorType(indicator.drawingType);
+      ..type = _toProtoIndicatorType(indicator.type);
 
     if (indicator.parameters.isNotEmpty) {
       proto.ensureParameters().mergeFromProto3Json(indicator.parameters);
@@ -301,7 +302,7 @@ AsyncValue<IndicatorResult?> indicatorResult(
   required List<InternalIndexPriceItem> prices,
   required InternalIndicator indicator,
 }) {
-  if (indicator.drawingType == schema.IndicatorType.undefined) {
+  if (indicator.type == schema.IndicatorType.undefined) {
     return const AsyncValue.data(null);
   }
   final (errorResult, result) = ref.watch(
