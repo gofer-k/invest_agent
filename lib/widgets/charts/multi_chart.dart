@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invest_agent/model/cache_schema.dart';
+import 'package:invest_agent/providers/multi_chart_session.dart';
 import 'package:invest_agent/providers/trading_service.dart';
 import 'package:invest_agent/widgets/charts/controllers/time_controller.dart';
 import 'package:invest_agent/widgets/charts/indicator_overlay_taskbar.dart';
@@ -66,9 +67,7 @@ class MultiChartView extends ConsumerStatefulWidget {
 class _MultiChartViewState extends ConsumerState<MultiChartView> {
   TimeController? _chartController;
   CrosshairController? _crosshairController;
-  static final Indicator __defaultIndicator = Indicator.priceIndicator();
 
-  Indicator _selectedIndicator = __defaultIndicator;
   late ChartStyle _selectedChartStyle;
 
   List<DateTime> _buildDomain(IndexPrice prices) {
@@ -122,24 +121,31 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
       _showResultErrorMessage(multiChart);
     }
 
-    final sessionState = ref.watch(
+    final timeIntervalSessionState = ref.watch(
       timeIntervalsSessionProvider(
         widget.initialInterval,
         widget.allowIntervalCustomization,
       ),
     );
 
-    final timeIntervalNotifier = ref.read(
-      timeIntervalsSessionProvider(
-        widget.initialInterval,
-        widget.allowIntervalCustomization,
+    final multiChartSessionState = ref.watch(
+      multiChartSessionProvider(
+        groupBy(displayedCharts, (chart) => chart.key),
+        Indicator.priceIndicator(),
+      ),
+    );
+
+    final multiCharSessionNotifier = ref.read(
+      multiChartSessionProvider(
+        groupBy(displayedCharts, (chart) => chart.key),
+        Indicator.priceIndicator(),
       ).notifier,
     );
 
     if (_chartController == null) {
       _chartController?.dispose();
       _chartController = TimeController(
-        periodType: sessionState.selectedPeriod,
+        periodType: timeIntervalSessionState.selectedPeriod,
         domain: _buildDomain(widget.priceData),
       );
       if (widget.showCrosshair && _crosshairController == null) {
@@ -183,21 +189,22 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                               priceData: chart.hasPriceChart
                                   ? widget.priceData
                                   : null,
-                              selectedIndicator: _selectedIndicator,
+                              selectedIndicator:
+                                  multiChartSessionState.selectedIndicator,
                               selectedPeriod: PeriodType.empty,
                               selectedChartStyle: _selectedChartStyle,
                               onPeriodChange: null,
                               onIndicatorChange: (Indicator newIndicator) {
-                                if (newIndicator != _selectedIndicator) {
+                                if (newIndicator !=
+                                    multiChartSessionState.selectedIndicator) {
                                   showIndicator(context, newIndicator, (
                                     Indicator? indicator,
                                   ) {
                                     if (indicator != null) {
                                       _handleAddIndicator(
+                                        multiCharSessionNotifier,
                                         chart,
-                                        _selectedIndicator,
                                         indicator,
-                                        timeIntervalNotifier,
                                       );
                                       // TODO: update current multi chart by an indicator
                                     }
@@ -208,20 +215,29 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                                   ? (ChartStyle newChartStyle) async {
                                       if (newChartStyle !=
                                           _selectedChartStyle) {
-                                        _handleChartStyle(chart, newChartStyle);
+                                        _handleChartStyle(
+                                          chart.key,
+                                          newChartStyle,
+                                        );
                                       }
                                     }
                                   : null,
                             ),
                             for (int i = 0; i < chart.charts.length; i++)
-                              if (chart.charts[i].indicatorConfig.drawingType !=
+                              if (chart.charts[i].indicatorConfig.type !=
                                   IndicatorType.price)
                                 IndicatorOverlayTaskbar(
                                   indicator: chart.charts[i].indicatorConfig,
-                                  onChange: () =>
-                                      _handleIndicatorChange(i, chart),
-                                  onDelete: () =>
-                                      _handleDeleteIndicator(i, chart),
+                                  onChange: () => _handleIndicatorChange(
+                                    multiCharSessionNotifier,
+                                    chart.charts[i],
+                                    chart,
+                                  ),
+                                  onDelete: () => _handleDeleteIndicator(
+                                    multiCharSessionNotifier,
+                                    chart.charts[i],
+                                    chart,
+                                  ),
                                 ),
                           ],
                         ),
@@ -269,158 +285,108 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
         .changePeriodType(multiChartKey, period);
   }
 
-  void _handleChartStyle(MultiChartConfig multiChart, ChartStyle style) {
+  void _handleChartStyle(MultiChartKey? multiChartKey, ChartStyle style) {
+    if (multiChartKey == null) return;
     setState(() {
       _selectedChartStyle = style;
     });
     ref
         .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-        .changeChartStyle(multiChart.key, style);
+        .changeChartStyle(multiChartKey, style);
   }
 
   void _handleAddIndicator(
+    MultiChartSession multiChartSession,
     MultiChartConfig currentConfig,
-    Indicator oldIndicator,
     Indicator newIndicator,
-    TimeIntervalsSession sessionState,
   ) {
-    final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
-    final existingIndex = updatedCharts.indexWhere(
-      (c) => c.indicatorConfig.drawingType == oldIndicator.drawingType,
-    );
-    final newConfig = ChartConfig(
-      indicatorConfig: newIndicator,
-      chartStyle: _selectedChartStyle,
-      mainChart: newIndicator.isMainChart(),
-    );
-
-    if (existingIndex != -1) {
-      updatedCharts[existingIndex] = newConfig;
-    } else {
-      updatedCharts.add(newConfig);
-    }
-
-    final activeChartTitle = MultiChartConfig.generateTitleBy(
-      (currentConfig.feature is AssetConfig)
-          ? currentConfig.feature as AssetConfig?
-          : null,
-      newIndicator,
-      sessionState.selectedPeriod,
-      _selectedChartStyle,
-    );
-
-    final newChartConfig = currentConfig.copyWith(
-      newId: newIndicator.isMainChart()
-          ? MultiChartConfig.defaultId
-          : currentConfig.id,
-      newFeature: widget.assetConfig,
-      newCharts: updatedCharts,
-      newTitle: activeChartTitle,
-    );
-
-    if (newIndicator.isMainChart()) {
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .addEntry(newChartConfig);
-    } else {
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .updateMultiChart(newChartConfig);
-    }
-    setState(() => _selectedIndicator = newIndicator);
+    multiChartSession.updateMultiChartBy(currentConfig, newIndicator);
   }
 
-  void _handleDeleteIndicator(int index, MultiChartConfig currentConfig) {
-    final chartToRemove = currentConfig.charts.elementAtOrNull(index);
-    if (chartToRemove?.indicatorConfig.drawingType == IndicatorType.price) {
-      return;
-    }
-
-    if (currentConfig.charts.length <= 1) {
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .deleteEntry(currentConfig);
-    } else {
-      final updatedCharts = List<ChartConfig>.from(currentConfig.charts)
-        ..removeAt(index);
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .updateMultiChart(currentConfig.copyWith(newCharts: updatedCharts));
-    }
-    _selectedIndicator = __defaultIndicator;
+  void _handleDeleteIndicator(
+    MultiChartSession multiChartSession,
+    ChartConfig overlayChart,
+    MultiChartConfig multiChart,
+  ) {
+    multiChartSession.removeIndicatorChart(multiChart, overlayChart);
   }
 
-  void _handleIndicatorChange(int index, MultiChartConfig currentConfig) {
-    showIndicator(context, currentConfig.charts[index].indicatorConfig, (
+  void _handleIndicatorChange(
+    MultiChartSession multiChartSession,
+    ChartConfig overlayChart,
+    MultiChartConfig currentConfig,
+  ) {
+    showIndicator(context, overlayChart.indicatorConfig, (
       Indicator? updateIndicator,
     ) {
       if (updateIndicator != null) {
-        final formerIndicatorMainChart = currentConfig
-            .charts[index]
-            .indicatorConfig
-            .isMainChart();
-        final updatedIndicatorMainChart = updateIndicator.isMainChart();
-        final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
-
-        // currentConfig not changed main chart state
-        if (formerIndicatorMainChart == updatedIndicatorMainChart) {
-          final updateChart = currentConfig.charts[index].copyWith(
-            newIndicatorConfig: updateIndicator,
-            mainChart: updatedIndicatorMainChart,
-          );
-          updatedCharts[index] = updateChart;
-          final updatedConfig = currentConfig.copyWith(
-            newCharts: updatedCharts,
-            newActiveChart: updatedIndicatorMainChart,
-          );
-          ref
-              .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-              .updateMultiChart(updatedConfig);
-        }
-        // currentConfig changed main chart state
-        else {
-          // Migrate current indicator to the main one
-          if (updatedIndicatorMainChart) {
-            updatedCharts.removeAt(index);
-            final shrinkConfig = currentConfig.copyWith(
-              newCharts: updatedCharts,
-              newActiveChart: formerIndicatorMainChart,
-            );
-            ref
-                .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-                .updateMultiChart(shrinkConfig);
-
-            final updatedIndicator = updateIndicator.copyWith(
-              isMainChart: true,
-            );
-            ref
-                .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-                .addEntry(
-                  currentConfig.copyWith(
-                    newId: MultiChartConfig.defaultId,
-                    newTitle: MultiChartConfig.generateTitleBy(
-                      currentConfig.feature as AssetConfig,
-                      updateIndicator,
-                      currentConfig.periodType,
-                      currentConfig.mainChart.chartStyle,
-                    ),
-                    newCharts: [
-                      ChartConfig(
-                        mainChart: updatedIndicatorMainChart,
-                        chartStyle: currentConfig.mainChart.chartStyle,
-                        indicatorConfig: updatedIndicator,
-                      ),
-                    ],
-                  ),
-                );
-          }
-          // remove updated currentConfig with main chart from the cache
-          else {
-            ref
-                .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-                .deleteEntry(currentConfig);
-          }
-        }
+        multiChartSession.updateMultiChartBy(currentConfig, updateIndicator);
+        //       final formerIndicatorMainChart = currentConfig
+        //           .charts[index]
+        //           .indicatorConfig
+        //           .isMainChart();
+        //       final updatedIndicatorMainChart = updateIndicator.isMainChart();
+        //       final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
+        //
+        //       // currentConfig not changed main chart state
+        //       if (formerIndicatorMainChart == updatedIndicatorMainChart) {
+        //         final updateChart = currentConfig.charts[index].copyWith(
+        //           newIndicatorConfig: updateIndicator,
+        //           mainChart: updatedIndicatorMainChart,
+        //         );
+        //         updatedCharts[index] = updateChart;
+        //         final updatedConfig = currentConfig.copyWith(
+        //           newCharts: updatedCharts,
+        //           newActiveChart: updatedIndicatorMainChart,
+        //         );
+        //         ref
+        //             .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        //             .updateMultiChart(updatedConfig);
+        //       }
+        //       // currentConfig changed main chart state
+        //       else {
+        //         // Migrate current indicator to the main one
+        //         if (updatedIndicatorMainChart) {
+        //           updatedCharts.removeAt(index);
+        //           final shrinkConfig = currentConfig.copyWith(
+        //             newCharts: updatedCharts,
+        //             newActiveChart: formerIndicatorMainChart,
+        //           );
+        //           ref
+        //               .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        //               .updateMultiChart(shrinkConfig);
+        //
+        //           final updatedIndicator = updateIndicator.copyWith(
+        //             isMainChart: true,
+        //           );
+        //           ref
+        //               .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        //               .addEntry(
+        //                 currentConfig.copyWith(
+        //                   newId: MultiChartConfig.defaultId,
+        //                   newTitle: MultiChartConfig.generateTitleBy(
+        //                     currentConfig.feature as AssetConfig,
+        //                     updateIndicator,
+        //                     currentConfig.periodType,
+        //                     currentConfig.mainChart.chartStyle,
+        //                   ),
+        //                   newCharts: [
+        //                     ChartConfig(
+        //                       mainChart: updatedIndicatorMainChart,
+        //                       chartStyle: currentConfig.mainChart.chartStyle,
+        //                       indicatorConfig: updatedIndicator,
+        //                     ),
+        //                   ],
+        //                 ),
+        //               );
+        //         }
+        //         // remove updated currentConfig with main chart from the cache
+        //         else {
+        //           ref
+        //               .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        //               .deleteEntry(currentConfig);
+        //         }
+        //       }
       }
     });
   }
@@ -434,7 +400,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
 
     List<OverlayChart> availableOverlayCharts = [_showMainChart(mainChart)];
     for (var overlayChart in chart.overlayCharts) {
-      if (overlayChart.indicatorConfig.drawingType != IndicatorType.price) {
+      if (overlayChart.indicatorConfig.type != IndicatorType.price) {
         availableOverlayCharts.addAll(
           _showOverlayIndicatorCharts(overlayChart),
         );
@@ -477,7 +443,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   OverlayChart _showMainChart(ChartConfig chart) {
     if (!chart.mainChart) return EmptyOverlayChart();
 
-    if (chart.indicatorConfig.drawingType == IndicatorType.price) {
+    if (chart.indicatorConfig.type == IndicatorType.price) {
       return OverlayPriceChart(
         data: widget.priceData,
         chartStyle: chart.chartStyle,
@@ -496,7 +462,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
 
     return indicatorResultAsync.when(
       data: (result) {
-        switch (result?.config.drawingType) {
+        switch (result?.config.type) {
           case IndicatorType.bollingerBands:
             final bbResult = result as BollingerBandsResult;
             final bbColors = bbResult.config.visibleIndicatorColors();
@@ -594,7 +560,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     DateTime? startDate,
     DateTime? endDate,
   ) {
-    if (indicator.drawingType == IndicatorType.price) {
+    if (indicator.type == IndicatorType.price) {
       return widget.priceData.getMax(startDate, endDate);
     }
     final notifier = ref.watch(tradingServiceProvider.notifier);
@@ -607,7 +573,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     DateTime? startDate,
     DateTime? endDate,
   ) {
-    if (indicator.drawingType == IndicatorType.price) {
+    if (indicator.type == IndicatorType.price) {
       return widget.priceData.getMin(startDate, endDate);
     }
     final notifier = ref.watch(tradingServiceProvider.notifier);

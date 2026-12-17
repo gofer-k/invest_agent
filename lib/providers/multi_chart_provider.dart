@@ -211,10 +211,10 @@ List<MultiChartConfig> multiChartsBy(
   CacheKeyType? type,
   AssetConfig asset,
 ) {
-  final charts = ref.watch(
+  final chartsNotified = ref.watch(
     multiChartProvider(type).select((s) => s.cachedCharts),
   );
-  final filteredCharts = charts
+  final filteredCharts = chartsNotified
       .where(
         (chart) =>
             chart.key ==
@@ -225,7 +225,31 @@ List<MultiChartConfig> multiChartsBy(
       )
       .map((chart) => chart.copyWith(newFeature: asset))
       .toList();
-  return filteredCharts;
+  if (filteredCharts.isNotEmpty) return filteredCharts;
+
+  // Return a bare asset's multi chart
+  ref
+      .read(multiChartProvider(type).notifier)
+      .addEntry(
+        MultiChartConfig.priceMultiChart(
+          asset,
+          PeriodType.year,
+          ChartStyle.line,
+        ),
+      );
+
+  final charts = ref.read(multiChartProvider(type)).cachedCharts;
+  return charts
+      .where(
+        (chart) =>
+            chart.key ==
+            MultiChartKey(
+              featureId: asset.id,
+              type: MultiChartFeatureType.asset,
+            ),
+      )
+      .map((chart) => chart.copyWith(newFeature: asset))
+      .toList();
 }
 
 // TODO: Support MultiChartType values
