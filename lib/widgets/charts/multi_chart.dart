@@ -214,7 +214,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                                   : null,
                             ),
                             for (int i = 0; i < chart.charts.length; i++)
-                              if (chart.charts[i].indicatorConfig.drawingType !=
+                              if (chart.charts[i].indicatorConfig.type !=
                                   IndicatorType.price)
                                 IndicatorOverlayTaskbar(
                                   indicator: chart.charts[i].indicatorConfig,
@@ -286,7 +286,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   ) {
     final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
     final existingIndex = updatedCharts.indexWhere(
-      (c) => c.indicatorConfig.drawingType == oldIndicator.drawingType,
+      (c) => c.indicatorConfig.type == oldIndicator.type,
     );
     final newConfig = ChartConfig(
       indicatorConfig: newIndicator,
@@ -332,7 +332,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
 
   void _handleDeleteIndicator(int index, MultiChartConfig currentConfig) {
     final chartToRemove = currentConfig.charts.elementAtOrNull(index);
-    if (chartToRemove?.indicatorConfig.drawingType == IndicatorType.price) {
+    if (chartToRemove?.indicatorConfig.type == IndicatorType.price) {
       return;
     }
 
@@ -434,7 +434,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
 
     List<OverlayChart> availableOverlayCharts = [_showMainChart(mainChart)];
     for (var overlayChart in chart.overlayCharts) {
-      if (overlayChart.indicatorConfig.drawingType != IndicatorType.price) {
+      if (overlayChart.indicatorConfig.type != IndicatorType.price) {
         availableOverlayCharts.addAll(
           _showOverlayIndicatorCharts(overlayChart),
         );
@@ -477,7 +477,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   OverlayChart _showMainChart(ChartConfig chart) {
     if (!chart.mainChart) return EmptyOverlayChart();
 
-    if (chart.indicatorConfig.drawingType == IndicatorType.price) {
+    if (chart.indicatorConfig.type == IndicatorType.price) {
       return OverlayPriceChart(
         data: widget.priceData,
         chartStyle: chart.chartStyle,
@@ -496,7 +496,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
 
     return indicatorResultAsync.when(
       data: (result) {
-        switch (result?.config.drawingType) {
+        switch (result?.config.type) {
           case IndicatorType.bollingerBands:
             final bbResult = result as BollingerBandsResult;
             final bbColors = bbResult.config.visibleIndicatorColors();
@@ -594,7 +594,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     DateTime? startDate,
     DateTime? endDate,
   ) {
-    if (indicator.drawingType == IndicatorType.price) {
+    if (indicator.type == IndicatorType.price) {
       return widget.priceData.getMax(startDate, endDate);
     }
     final notifier = ref.watch(tradingServiceProvider.notifier);
@@ -607,7 +607,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     DateTime? startDate,
     DateTime? endDate,
   ) {
-    if (indicator.drawingType == IndicatorType.price) {
+    if (indicator.type == IndicatorType.price) {
       return widget.priceData.getMin(startDate, endDate);
     }
     final notifier = ref.watch(tradingServiceProvider.notifier);
