@@ -248,7 +248,7 @@ class MultiChartConfig extends Cache {
       charts.where((e) => !e.mainChart).toList();
 
   bool get hasPriceChart =>
-      charts.firstWhere((e) => e.mainChart).indicatorConfig.type ==
+      charts.firstWhere((e) => e.mainChart).indicatorConfig.drawingType ==
       IndicatorType.price;
 
   MultiChartConfig({
@@ -378,7 +378,7 @@ class MultiChartConfig extends Cache {
     final periodType = newPeriodType != null ? "${newPeriodType.name} - " : '';
     final chartStyle = newChartStyle != null ? newChartStyle.name : '';
     final indicatorName =
-        newIndicator != null && newIndicator.type != IndicatorType.price
+        newIndicator != null && newIndicator.drawingType != IndicatorType.price
         ? newIndicator.name
         : '';
     return '$assetName $periodType $chartStyle $indicatorName';
