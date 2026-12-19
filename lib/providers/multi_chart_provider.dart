@@ -291,6 +291,10 @@ class MultiChartNotifier extends _$MultiChartNotifier {
   }
 
   Future<bool> ensureDefaultChart(AssetConfig asset) async {
+    // Wait for the AsyncNotifier build() to finish loading storage first
+    await future;
+    if (!ref.mounted) return false;
+
     final key = MultiChartKey(
       featureId: asset.id,
       type: MultiChartFeatureType.asset,
