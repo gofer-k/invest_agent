@@ -221,6 +221,7 @@ class MultiChartNotifier extends _$MultiChartNotifier {
 
     if (toAddIndicator.isMainChart()) {
       final addMultiChart = MultiChartConfig.defaultMultiChart().copyWith(
+        newFeature: matchedMultiChart?.feature,
         newActiveChart: true,
         newTitle: MultiChartConfig.generateTitleBy(
           asset,

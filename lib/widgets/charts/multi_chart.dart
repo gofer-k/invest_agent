@@ -369,7 +369,6 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
           updatedCharts[index] = updateChart;
           final updatedConfig = currentConfig.copyWith(
             newCharts: updatedCharts,
-            newActiveChart: updatedIndicatorMainChart,
           );
           ref
               .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
