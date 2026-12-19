@@ -37,6 +37,18 @@ class MultiChartNotifier extends _$MultiChartNotifier {
 
   String get dbPath => _dbPath;
 
+  List<MultiChartConfig> get charts => state.value?.cachedCharts ?? [];
+
+  bool hasChart(MultiChartKey key) => charts.any((mc) => mc.key == key);
+
+  MultiChartConfig? findChart(bool Function(MultiChartConfig) test) {
+    try {
+      return charts.firstWhere(test);
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<String> _getDbPath() async {
     if (!ref.mounted) return _dbPath;
     final path = await ref.read(
@@ -47,33 +59,24 @@ class MultiChartNotifier extends _$MultiChartNotifier {
   }
 
   @override
-  MultiChartNotifierState build([CacheKeyType? type, bool? keepAlive]) {
+  Future<MultiChartNotifierState> build([
+    CacheKeyType? type,
+    bool? keepAlive,
+  ]) async {
     if (keepAlive == true) ref.keepAlive();
 
-    final pathAsync = ref.watch(
-      loadDatabaseProvider(type ?? CacheKeyType.analysisCache),
+    final cacheKey = type ?? CacheKeyType.analysisCache;
+    _dbPath = await ref.watch(loadDatabaseProvider(cacheKey).future);
+
+    final items = await ref.watch(
+      cacheProvider<MultiChartConfig, MultiChartConfigSchema>(
+        _schema,
+        _dbPath,
+      ).future,
     );
 
-    // Use AsyncValue to check if we have a valid path
-    return pathAsync.maybeWhen(
-      data: (path) {
-        _dbPath = path;
-        final cacheAsync = ref.watch(
-          cacheProvider<MultiChartConfig, MultiChartConfigSchema>(
-            _schema,
-            path,
-          ),
-        );
-
-        return MultiChartNotifierState(
-          cachedCharts: cacheAsync.value ?? const [],
-        );
-      },
-      orElse: () {
-        _dbPath = "";
-        return const MultiChartNotifierState();
-      },
-    );
+    log("MultiChartNotifierState.build multi charts (${items.length}) state");
+    return MultiChartNotifierState(cachedCharts: items);
   }
 
   Future<List<MultiChartConfig>> fetchAll() async {
@@ -91,7 +94,10 @@ class MultiChartNotifier extends _$MultiChartNotifier {
         .fetchAll();
 
     if (!ref.mounted) return items;
-    state = state.copyWith(newCache: items);
+    state = AsyncData(
+      state.value?.copyWith(newCache: items) ??
+          MultiChartNotifierState(cachedCharts: items),
+    );
     return items;
   }
 
@@ -171,9 +177,8 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     MultiChartKey key,
     PeriodType periodType,
   ) async {
-    final toUpdateCharts = state.cachedCharts.where(
-      (multiChart) => multiChart.key == key,
-    );
+    final toUpdateCharts = charts.where((multiChart) => multiChart.key == key);
+
     bool res = false;
     for (final chart in toUpdateCharts) {
       final newChart = chart.copyWith(newPeriodType: periodType);
@@ -183,9 +188,8 @@ class MultiChartNotifier extends _$MultiChartNotifier {
   }
 
   Future<bool> changeChartStyle(MultiChartKey key, ChartStyle style) async {
-    final toUpdateCharts = state.cachedCharts.where(
-      (multiChart) => multiChart.key == key,
-    );
+    final toUpdateCharts = charts.where((multiChart) => multiChart.key == key);
+
     bool res = false;
     for (final chart in toUpdateCharts) {
       if (chart.hasPriceChart) {
@@ -211,11 +215,9 @@ class MultiChartNotifier extends _$MultiChartNotifier {
   ) async {
     if (toAddIndicator.type == IndicatorType.price) return false;
 
-    final matchedMultiChart = state.cachedCharts.isNotEmpty
-        ? state.cachedCharts.firstWhere(
-            (multiChart) => multiChart.key == key && multiChart.hasPriceChart,
-          )
-        : null;
+    final matchedMultiChart = findChart(
+      (multiChart) => multiChart.key == key && multiChart.hasPriceChart,
+    );
 
     if (toAddIndicator.isMainChart()) {
       final addMultiChart = MultiChartConfig.defaultMultiChart().copyWith(
@@ -285,9 +287,7 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     if (!ref.mounted) return AsyncValue.data([]);
 
     log("multiChartProvider.filterChartsBy ${asset.symbol}");
-    return AsyncValue.data(
-      state.cachedCharts.where((mc) => mc.key == key).toList(),
-    );
+    return AsyncValue.data(charts.where((mc) => mc.key == key).toList());
   }
 
   Future<bool> ensureDefaultChart(AssetConfig asset) async {
@@ -295,7 +295,7 @@ class MultiChartNotifier extends _$MultiChartNotifier {
       featureId: asset.id,
       type: MultiChartFeatureType.asset,
     );
-    if (state.cachedCharts.any((mc) => mc.key == key)) {
+    if (hasChart(key)) {
       log(
         "multiChartProvider.ensureDefaultChart: containing ${asset.symbol} cached multi chart.",
       );
@@ -311,7 +311,7 @@ class MultiChartNotifier extends _$MultiChartNotifier {
       "multiChartProvider.ensureDefaultChart: adding ${asset.symbol} default multi chart",
     );
     final res = await addEntry(priceAssetChart);
-    final tmp = state.cachedCharts.where((mc) => mc.key == key).toList().length;
+    final tmp = charts.where((mc) => mc.key == key).toList().length;
     log("multiChartProvider.ensureDefaultChart: added ${asset.symbol} $tmp");
     return res;
   }
@@ -320,8 +320,9 @@ class MultiChartNotifier extends _$MultiChartNotifier {
 @riverpod
 List<MultiChartConfig> sortedMultiCharts(Ref ref, CacheKeyType? type) {
   final charts = ref.watch(
-    multiChartProvider(type).select((s) => s.cachedCharts),
+    multiChartProvider(type).select((s) => s.value?.cachedCharts),
   );
+  if (charts == null) return const [];
   return charts.toList()..sort((a, b) => a.title.compareTo(b.title));
 }
 
@@ -331,9 +332,11 @@ Future<void> removeMultiChartBy(
   CacheKeyType? type,
   AssetConfig asset,
 ) async {
-  for (final chart in ref.read(
-    multiChartProvider(type).select((s) => s.cachedCharts),
-  )) {
+  final charts =
+      ref.read(multiChartProvider(type).select((s) => s.value?.cachedCharts)) ??
+      const [];
+
+  for (final chart in charts) {
     if (chart.feature.getId() == asset.id) {
       await ref.read(multiChartProvider(type).notifier).deleteEntry(chart);
     }

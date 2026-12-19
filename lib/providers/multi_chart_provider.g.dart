@@ -13,7 +13,8 @@ part of 'multi_chart_provider.dart';
 final multiChartProvider = MultiChartNotifierFamily._();
 
 final class MultiChartNotifierProvider
-    extends $NotifierProvider<MultiChartNotifier, MultiChartNotifierState> {
+    extends
+        $AsyncNotifierProvider<MultiChartNotifier, MultiChartNotifierState> {
   MultiChartNotifierProvider._({
     required MultiChartNotifierFamily super.from,
     required (CacheKeyType?, bool?) super.argument,
@@ -39,14 +40,6 @@ final class MultiChartNotifierProvider
   @override
   MultiChartNotifier create() => MultiChartNotifier();
 
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(MultiChartNotifierState value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<MultiChartNotifierState>(value),
-    );
-  }
-
   @override
   bool operator ==(Object other) {
     return other is MultiChartNotifierProvider && other.argument == argument;
@@ -59,15 +52,15 @@ final class MultiChartNotifierProvider
 }
 
 String _$multiChartNotifierHash() =>
-    r'fa73b3e907b25699cb50154301765276a1190d7c';
+    r'aa460f4c9eaf752969890ac74d620303cb7edde6';
 
 final class MultiChartNotifierFamily extends $Family
     with
         $ClassFamilyOverride<
           MultiChartNotifier,
+          AsyncValue<MultiChartNotifierState>,
           MultiChartNotifierState,
-          MultiChartNotifierState,
-          MultiChartNotifierState,
+          FutureOr<MultiChartNotifierState>,
           (CacheKeyType?, bool?)
         > {
   MultiChartNotifierFamily._()
@@ -86,22 +79,33 @@ final class MultiChartNotifierFamily extends $Family
   String toString() => r'multiChartProvider';
 }
 
-abstract class _$MultiChartNotifier extends $Notifier<MultiChartNotifierState> {
+abstract class _$MultiChartNotifier
+    extends $AsyncNotifier<MultiChartNotifierState> {
   late final _$args = ref.$arg as (CacheKeyType?, bool?);
   CacheKeyType? get type => _$args.$1;
   bool? get keepAlive => _$args.$2;
 
-  MultiChartNotifierState build([CacheKeyType? type, bool? keepAlive]);
+  FutureOr<MultiChartNotifierState> build([
+    CacheKeyType? type,
+    bool? keepAlive,
+  ]);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
     final ref =
-        this.ref as $Ref<MultiChartNotifierState, MultiChartNotifierState>;
+        this.ref
+            as $Ref<
+              AsyncValue<MultiChartNotifierState>,
+              MultiChartNotifierState
+            >;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<MultiChartNotifierState, MultiChartNotifierState>,
-              MultiChartNotifierState,
+              AnyNotifier<
+                AsyncValue<MultiChartNotifierState>,
+                MultiChartNotifierState
+              >,
+              AsyncValue<MultiChartNotifierState>,
               Object?,
               Object?
             >;
@@ -172,7 +176,7 @@ final class SortedMultiChartsProvider
   }
 }
 
-String _$sortedMultiChartsHash() => r'61bd286a56148de96ba3326296c6090425659756';
+String _$sortedMultiChartsHash() => r'3bf7a452b8dcc1fea71e506a0bf9f32247ce0a01';
 
 final class SortedMultiChartsFamily extends $Family
     with $FunctionalFamilyOverride<List<MultiChartConfig>, CacheKeyType?> {
@@ -242,7 +246,7 @@ final class RemoveMultiChartByProvider
 }
 
 String _$removeMultiChartByHash() =>
-    r'd2415ce62a2770f1ed25f70b9c5e6110444e7f7f';
+    r'50f36c70c790275ad91761a7291d045791227706';
 
 final class RemoveMultiChartByFamily extends $Family
     with

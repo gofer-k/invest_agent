@@ -55,6 +55,7 @@ void main() {
       container = ProviderContainer(overrides: []);
       container.listen(multiChartProvider(testPath), (_, _) {});
       await container.read(loadDatabaseProvider(testPath).future);
+      await container.read(multiChartProvider(testPath).future);
     });
 
     tearDown(() {
@@ -64,7 +65,7 @@ void main() {
 
     test('Initial state is empty', () async {
       final state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts, isEmpty);
+      expect(state.value?.cachedCharts, isEmpty);
     });
 
     test('addEntry adds a chart and updates state', () async {
@@ -98,13 +99,17 @@ void main() {
       await notifier.addEntry(config);
 
       final state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts.length, 1);
-      expect(state.cachedCharts.first.title, 'Test Chart');
-      expect(state.cachedCharts.first.charts.length, 2);
-      expect(state.cachedCharts.first.charts.last.indicatorConfig.name, 'SMA');
+      expect(state.value?.cachedCharts.length, 1);
+      expect(state.value?.cachedCharts.first.title, 'Test Chart');
+      expect(state.value?.cachedCharts.first.charts.length, 2);
+      expect(
+        state.value?.cachedCharts.first.charts.last.indicatorConfig.name,
+        'SMA',
+      );
       expect(
         state
-            .cachedCharts
+            .value
+            ?.cachedCharts
             .first
             .charts
             .last
@@ -113,18 +118,21 @@ void main() {
         20,
       );
       expect(
-        state.cachedCharts.first.charts.last.indicatorConfig.isDefault(),
+        state.value?.cachedCharts.first.charts.last.indicatorConfig.isDefault(),
         false,
       );
-      expect(state.cachedCharts.first.charts.last.indicatorConfig.id, 0);
+      expect(state.value?.cachedCharts.first.charts.last.indicatorConfig.id, 0);
       expect(
-        state.cachedCharts.first.charts.last.indicatorConfig.type,
+        state.value?.cachedCharts.first.charts.last.indicatorConfig.type,
         IndicatorType.sma,
       );
 
-      expect(state.cachedCharts.first.charts.first.drawingData.length, 1);
+      expect(
+        state.value?.cachedCharts.first.charts.first.drawingData.length,
+        1,
+      );
       final cachedLine =
-          state.cachedCharts.first.charts.first.drawingData.first
+          state.value?.cachedCharts.first.charts.first.drawingData.first
               as LineFeature;
       expect(
         cachedLine.begin,
@@ -160,15 +168,15 @@ void main() {
           .addEntry(config);
 
       var state = container.read(multiChartProvider(testPath));
-      final added = state.cachedCharts.first;
+      final added = state.value?.cachedCharts.first;
 
-      final updatedConfig = added.copyWith(newTitle: 'Updated Chart');
+      final updatedConfig = added?.copyWith(newTitle: 'Updated Chart');
       await container
           .read(multiChartProvider(testPath).notifier)
-          .updateMultiChart(updatedConfig);
+          .updateMultiChart(updatedConfig!);
 
       state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts.first.title, 'Updated Chart');
+      expect(state.value?.cachedCharts.first.title, 'Updated Chart');
     });
 
     test('deleteEntry removes a chart', () async {
@@ -183,14 +191,14 @@ void main() {
           .addEntry(config);
 
       var state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts.length, 1);
+      expect(state.value?.cachedCharts.length, 1);
 
       await container
           .read(multiChartProvider(testPath).notifier)
-          .deleteEntry(state.cachedCharts.first);
+          .deleteEntry(state.value!.cachedCharts.first);
 
       state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts, isEmpty);
+      expect(state.value?.cachedCharts, isEmpty);
     });
 
     test('clearAll removes all charts', () async {
@@ -213,12 +221,12 @@ void main() {
       );
 
       var state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts.length, 2);
+      expect(state.value?.cachedCharts.length, 2);
 
       await notifier.clearAll();
 
       state = container.read(multiChartProvider(testPath));
-      expect(state.cachedCharts, isEmpty);
+      expect(state.value?.cachedCharts, isEmpty);
     });
 
     test('sortedMultiCharts returns sorted list', () async {

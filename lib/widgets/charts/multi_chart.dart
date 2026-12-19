@@ -81,12 +81,12 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
 
   void _ensureDefaultChart() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      log("_ensureDefaultChart: start");
+      log("_MultiChartViewState._ensureDefaultChart: start");
       if (!mounted) return;
       final res = ref
           .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
           .ensureDefaultChart(widget.assetConfig);
-      log("_ensureDefaultChart(mounted): $res return");
+      log("_MultiChartViewState._ensureDefaultChart(mounted): $res return");
     });
   }
 
@@ -94,7 +94,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
   void initState() {
     super.initState();
     _selectedChartStyle = widget.priceData.style;
-    log("initState");
+    log("_MultiChartViewState.initState");
 
     setState(() {
       _ensureDefaultChart();
@@ -130,14 +130,16 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
       );
     }
 
-    final displayedCharts = ref
-        .watch(multiChartProvider(CacheKeyType.analysisCache).notifier)
-        .filterChartsBy(widget.assetConfig);
-
-    return displayedCharts.when(
-      data: (availableCharts) {
+    final displayedChartsAsync = ref.watch(
+      multiChartProvider(CacheKeyType.analysisCache),
+    );
+    return displayedChartsAsync.when(
+      data: (notifierState) {
+        final availableCharts = notifierState.cachedCharts
+            .where((mc) => mc.key.featureId == widget.assetConfig.id)
+            .toList();
         log(
-          "build: availableCharts(${availableCharts.length}) ${widget.assetConfig.symbol}",
+          "_MultiChartViewState.build: availableCharts(${availableCharts.length}) ${widget.assetConfig.symbol}",
         );
         final mainAssetChart = availableCharts.isNotEmpty
             ? availableCharts.firstWhere((chart) => chart.hasPriceChart)
@@ -255,8 +257,8 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
           ),
         );
       },
-      error: (_, _) => Center(
-        child: Text("No ${widget.assetConfig.symbol} available chart board"),
+      error: (err, stack) => Center(
+        child: Text("Error loading ${widget.assetConfig.symbol} charts: $err"),
       ),
       loading: () => Center(
         child: CircularProgressIndicator(
