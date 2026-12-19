@@ -1,4 +1,5 @@
-import 'package:collection/collection.dart';
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invest_agent/model/cache_schema.dart';
@@ -78,10 +79,26 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     return [domain.first, domain.last];
   }
 
+  void _ensureDefaultChart() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      log("_ensureDefaultChart: start");
+      if (!mounted) return;
+      final res = ref
+          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+          .ensureDefaultChart(widget.assetConfig);
+      log("_ensureDefaultChart(mounted): $res return");
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _selectedChartStyle = widget.priceData.style;
+    log("initState");
+
+    setState(() {
+      _ensureDefaultChart();
+    });
   }
 
   @override
@@ -93,6 +110,8 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
       _chartController = null;
       _crosshairController?.dispose();
       _crosshairController = null;
+      log("didUpdateWidget");
+      _ensureDefaultChart();
     }
   }
 
@@ -111,128 +130,252 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
       );
     }
 
-    final displayedCharts = ref.watch(
-      multiChartsByProvider(CacheKeyType.analysisCache, widget.assetConfig),
-    );
-    final mainAssetChart = displayedCharts.firstWhereOrNull(
-      (chart) => chart.hasPriceChart,
-    );
+    final displayedCharts = ref
+        .watch(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        .filterChartsBy(widget.assetConfig);
 
-    for (var multiChart in displayedCharts) {
-      _showResultErrorMessage(multiChart);
-    }
-
-    final sessionState = ref.watch(
-      timeIntervalsSessionProvider(
-        widget.initialInterval,
-        widget.allowIntervalCustomization,
-      ),
-    );
-
-    final timeIntervalNotifier = ref.read(
-      timeIntervalsSessionProvider(
-        widget.initialInterval,
-        widget.allowIntervalCustomization,
-      ).notifier,
-    );
-
-    if (_chartController == null) {
-      _chartController?.dispose();
-      _chartController = TimeController(
-        periodType: sessionState.selectedPeriod,
-        domain: _buildDomain(widget.priceData),
-      );
-      if (widget.showCrosshair && _crosshairController == null) {
-        _crosshairController = CrosshairController();
-      }
-    }
-    final controller = _chartController!;
-
-    return Padding(
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        children: [
-          IntervalToolBar(
-            controller: controller,
-            allowIntervalCustomization: widget.allowIntervalCustomization,
-            initialPeriod: widget.initialInterval,
-            onIntervalChanged: (PeriodType period) {
-              _handlePeriod(mainAssetChart?.key, period);
-            },
+    return displayedCharts.when(
+      data: (availableCharts) {
+        log(
+          "build: availableCharts(${availableCharts.length}) ${widget.assetConfig.symbol}",
+        );
+        final mainAssetChart = availableCharts.isNotEmpty
+            ? availableCharts.firstWhere((chart) => chart.hasPriceChart)
+            : null;
+        for (var multiChart in availableCharts) {
+          _showResultErrorMessage(multiChart);
+        }
+        final timeIntervalNotifier = ref.watch(
+          timeIntervalsSessionProvider(
+            widget.initialInterval,
+            widget.allowIntervalCustomization,
           ),
-          for (var chart in displayedCharts)
-            Expanded(
-              flex: 5,
-              child: Stack(
-                children: [
-                  _buildChart(chart, controller, currentChart: false),
-                  if (chart.mainChart.mainChart)
-                    Positioned(
-                      top: 5,
-                      left: 5,
-                      child: Container(
-                        padding: const EdgeInsets.all(5),
-                        color: Colors.transparent,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            MainOverlayTaskbar(
-                              asset: chart.hasPriceChart
-                                  ? widget.assetConfig
-                                  : null,
-                              priceData: chart.hasPriceChart
-                                  ? widget.priceData
-                                  : null,
-                              selectedIndicator: _selectedIndicator,
-                              selectedPeriod: PeriodType.empty,
-                              selectedChartStyle: _selectedChartStyle,
-                              onPeriodChange: null,
-                              onIndicatorChange: (Indicator newIndicator) {
-                                if (newIndicator != _selectedIndicator) {
-                                  showIndicator(context, newIndicator, (
-                                    Indicator? indicator,
-                                  ) {
-                                    if (indicator != null) {
-                                      _handleAddIndicator(
-                                        chart,
-                                        _selectedIndicator,
-                                        indicator,
-                                        timeIntervalNotifier,
-                                      );
-                                      // TODO: update current multi chart by an indicator
-                                    }
-                                  });
-                                }
-                              },
-                              onChartStyleChange: chart.hasPriceChart
-                                  ? (ChartStyle newChartStyle) async {
-                                      if (newChartStyle !=
-                                          _selectedChartStyle) {
-                                        _handleChartStyle(chart, newChartStyle);
-                                      }
-                                    }
-                                  : null,
-                            ),
-                            for (int i = 0; i < chart.charts.length; i++)
-                              if (chart.charts[i].indicatorConfig.type !=
-                                  IndicatorType.price)
-                                IndicatorOverlayTaskbar(
-                                  indicator: chart.charts[i].indicatorConfig,
-                                  onChange: () =>
-                                      _handleIndicatorChange(i, chart),
-                                  onDelete: () =>
-                                      _handleDeleteIndicator(i, chart),
-                                ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
+        );
+        if (_chartController == null) {
+          _chartController?.dispose();
+          _chartController = TimeController(
+            periodType: timeIntervalNotifier.selectedPeriod,
+            domain: _buildDomain(widget.priceData),
+          );
+          if (widget.showCrosshair && _crosshairController == null) {
+            _crosshairController = CrosshairController();
+          }
+        }
+        final controller = _chartController!;
+        return Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            children: [
+              IntervalToolBar(
+                controller: controller,
+                allowIntervalCustomization: widget.allowIntervalCustomization,
+                initialPeriod: widget.initialInterval,
+                onIntervalChanged: (PeriodType period) {
+                  _handlePeriod(mainAssetChart?.key, period);
+                },
               ),
-            ),
-        ],
+              for (var chart in availableCharts)
+                Expanded(
+                  flex: 5,
+                  child: Stack(
+                    children: [
+                      _buildChart(chart, controller, currentChart: false),
+                      if (chart.mainChart.mainChart)
+                        Positioned(
+                          top: 5,
+                          left: 5,
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            color: Colors.transparent,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                MainOverlayTaskbar(
+                                  asset: chart.hasPriceChart
+                                      ? widget.assetConfig
+                                      : null,
+                                  priceData: chart.hasPriceChart
+                                      ? widget.priceData
+                                      : null,
+                                  selectedIndicator: _selectedIndicator,
+                                  selectedPeriod: PeriodType.empty,
+                                  selectedChartStyle: _selectedChartStyle,
+                                  onPeriodChange: null,
+                                  onIndicatorChange: (Indicator newIndicator) {
+                                    if (newIndicator != _selectedIndicator) {
+                                      showIndicator(context, newIndicator, (
+                                        Indicator? indicator,
+                                      ) {
+                                        if (indicator != null) {
+                                          _handleAddIndicator(
+                                            ref,
+                                            chart.key,
+                                            widget.assetConfig,
+                                            indicator,
+                                          );
+                                          // TODO: update current multi chart by an indicator
+                                        }
+                                      });
+                                    }
+                                  },
+                                  onChartStyleChange: chart.hasPriceChart
+                                      ? (ChartStyle newChartStyle) async {
+                                          if (newChartStyle !=
+                                              _selectedChartStyle) {
+                                            _handleChartStyle(
+                                              chart,
+                                              newChartStyle,
+                                            );
+                                          }
+                                        }
+                                      : null,
+                                ),
+                                for (int i = 0; i < chart.charts.length; i++)
+                                  if (chart.charts[i].indicatorConfig.type !=
+                                      IndicatorType.price)
+                                    IndicatorOverlayTaskbar(
+                                      indicator:
+                                          chart.charts[i].indicatorConfig,
+                                      onChange: () =>
+                                          _handleIndicatorChange(ref, i, chart),
+                                      onDelete: () => _handleDeleteIndicator(
+                                        ref,
+                                        chart.charts[i],
+                                        chart,
+                                      ),
+                                    ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+      error: (_, _) => Center(
+        child: Text("No ${widget.assetConfig.symbol} available chart board"),
+      ),
+      loading: () => Center(
+        child: CircularProgressIndicator(
+          semanticsLabel:
+              "Preparing chart board for ${widget.assetConfig.symbol}",
+        ),
       ),
     );
+    // final mainAssetChart = displayedCharts.firstWhere(
+    //   (chart) => chart.hasPriceChart,
+    // );
+    // for (var multiChart in displayedCharts) {
+    //   _showResultErrorMessage(multiChart);
+    // }
+    // final sessionState = ref.watch(
+    //   timeIntervalsSessionProvider(
+    //     widget.initialInterval,
+    //     widget.allowIntervalCustomization,
+    //   ),
+    // );
+    // if (_chartController == null) {
+    //   _chartController?.dispose();
+    //   _chartController = TimeController(
+    //     periodType: sessionState.selectedPeriod,
+    //     domain: _buildDomain(widget.priceData),
+    //   );
+    //   if (widget.showCrosshair && _crosshairController == null) {
+    //     _crosshairController = CrosshairController();
+    //   }
+    // }
+    // final controller = _chartController!;
+    // return Padding(
+    //   padding: const EdgeInsets.all(10),
+    //   child: Column(
+    //     children: [
+    //       IntervalToolBar(
+    //         controller: controller,
+    //         allowIntervalCustomization: widget.allowIntervalCustomization,
+    //         initialPeriod: widget.initialInterval,
+    //         onIntervalChanged: (PeriodType period) {
+    //           _handlePeriod(mainAssetChart?.key, period);
+    //         },
+    //       ),
+    //       for (var chart in displayedCharts)
+    //         Expanded(
+    //           flex: 5,
+    //           child: Stack(
+    //             children: [
+    //               _buildChart(chart, controller, currentChart: false),
+    //               if (chart.mainChart.mainChart)
+    //                 Positioned(
+    //                   top: 5,
+    //                   left: 5,
+    //                   child: Container(
+    //                     padding: const EdgeInsets.all(5),
+    //                     color: Colors.transparent,
+    //                     child: Column(
+    //                       crossAxisAlignment: CrossAxisAlignment.start,
+    //                       children: [
+    //                         MainOverlayTaskbar(
+    //                           asset: chart.hasPriceChart
+    //                               ? widget.assetConfig
+    //                               : null,
+    //                           priceData: chart.hasPriceChart
+    //                               ? widget.priceData
+    //                               : null,
+    //                           selectedIndicator: _selectedIndicator,
+    //                           selectedPeriod: PeriodType.empty,
+    //                           selectedChartStyle: _selectedChartStyle,
+    //                           onPeriodChange: null,
+    //                           onIndicatorChange: (Indicator newIndicator) {
+    //                             if (newIndicator != _selectedIndicator) {
+    //                               showIndicator(context, newIndicator, (
+    //                                 Indicator? indicator,
+    //                               ) {
+    //                                 if (indicator != null) {
+    //                                   _handleAddIndicator(
+    //                                     ref,
+    //                                     chart.key,
+    //                                     widget.assetConfig,
+    //                                     indicator,
+    //                                   );
+    //                                   // TODO: update current multi chart by an indicator
+    //                                 }
+    //                               });
+    //                             }
+    //                           },
+    //                           onChartStyleChange: chart.hasPriceChart
+    //                               ? (ChartStyle newChartStyle) async {
+    //                                   if (newChartStyle !=
+    //                                       _selectedChartStyle) {
+    //                                     _handleChartStyle(chart, newChartStyle);
+    //                                   }
+    //                                 }
+    //                               : null,
+    //                         ),
+    //                         for (int i = 0; i < chart.charts.length; i++)
+    //                           if (chart.charts[i].indicatorConfig.type !=
+    //                               IndicatorType.price)
+    //                             IndicatorOverlayTaskbar(
+    //                               indicator: chart.charts[i].indicatorConfig,
+    //                               onChange: () =>
+    //                                   _handleIndicatorChange(ref, i, chart),
+    //                               onDelete: () => _handleDeleteIndicator(
+    //                                 ref,
+    //                                 chart.charts[i],
+    //                                 chart,
+    //                               ),
+    //                             ),
+    //                       ],
+    //                     ),
+    //                   ),
+    //                 ),
+    //             ],
+    //           ),
+    //         ),
+    //     ],
+    //   ),
+    // );
   }
 
   void _showResultErrorMessage(MultiChartConfig multiChartConfig) {
@@ -262,95 +405,61 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     }
   }
 
-  void _handlePeriod(MultiChartKey? multiChartKey, PeriodType period) {
+  Future<void> _handlePeriod(
+    MultiChartKey? multiChartKey,
+    PeriodType period,
+  ) async {
     if (multiChartKey == null) return;
     ref
         .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
         .changePeriodType(multiChartKey, period);
   }
 
-  void _handleChartStyle(MultiChartConfig multiChart, ChartStyle style) {
-    setState(() {
-      _selectedChartStyle = style;
-    });
-    ref
+  Future<void> _handleChartStyle(
+    MultiChartConfig multiChart,
+    ChartStyle style,
+  ) async {
+    final res = await ref
         .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
         .changeChartStyle(multiChart.key, style);
+
+    if (res) {
+      setState(() => _selectedChartStyle = style);
+    }
   }
 
-  void _handleAddIndicator(
-    MultiChartConfig currentConfig,
-    Indicator oldIndicator,
+  Future<void> _handleAddIndicator(
+    WidgetRef ref,
+    MultiChartKey multiChartKey,
+    AssetConfig asset,
     Indicator newIndicator,
-    TimeIntervalsSession sessionState,
+  ) async {
+    final res = await ref
+        .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        .addIndicatorChart(multiChartKey, asset, newIndicator);
+    if (res) {
+      setState(() => _selectedIndicator = newIndicator);
+    }
+  }
+
+  Future<void> _handleDeleteIndicator(
+    WidgetRef ref,
+    ChartConfig toRemoveChart,
+    MultiChartConfig currentConfig,
+  ) async {
+    final res = await ref
+        .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+        .removeIndicatorChart(currentConfig, toRemoveChart);
+    if (res) {
+      setState(() => _selectedIndicator = __defaultIndicator);
+    }
+  }
+
+  void _handleIndicatorChange(
+    WidgetRef ref,
+    int index,
+    MultiChartConfig currentConfig,
   ) {
-    final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
-    final existingIndex = updatedCharts.indexWhere(
-      (c) => c.indicatorConfig.type == oldIndicator.type,
-    );
-    final newConfig = ChartConfig(
-      indicatorConfig: newIndicator,
-      chartStyle: _selectedChartStyle,
-      mainChart: newIndicator.isMainChart(),
-    );
-
-    if (existingIndex != -1) {
-      updatedCharts[existingIndex] = newConfig;
-    } else {
-      updatedCharts.add(newConfig);
-    }
-
-    final activeChartTitle = MultiChartConfig.generateTitleBy(
-      (currentConfig.feature is AssetConfig)
-          ? currentConfig.feature as AssetConfig?
-          : null,
-      newIndicator,
-      sessionState.selectedPeriod,
-      _selectedChartStyle,
-    );
-
-    final newChartConfig = currentConfig.copyWith(
-      newId: newIndicator.isMainChart()
-          ? MultiChartConfig.defaultId
-          : currentConfig.id,
-      newFeature: widget.assetConfig,
-      newCharts: updatedCharts,
-      newTitle: activeChartTitle,
-    );
-
-    if (newIndicator.isMainChart()) {
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .addEntry(newChartConfig);
-    } else {
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .updateMultiChart(newChartConfig);
-    }
-    setState(() => _selectedIndicator = newIndicator);
-  }
-
-  void _handleDeleteIndicator(int index, MultiChartConfig currentConfig) {
-    final chartToRemove = currentConfig.charts.elementAtOrNull(index);
-    if (chartToRemove?.indicatorConfig.type == IndicatorType.price) {
-      return;
-    }
-
-    if (currentConfig.charts.length <= 1) {
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .deleteEntry(currentConfig);
-    } else {
-      final updatedCharts = List<ChartConfig>.from(currentConfig.charts)
-        ..removeAt(index);
-      ref
-          .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-          .updateMultiChart(currentConfig.copyWith(newCharts: updatedCharts));
-    }
-    _selectedIndicator = __defaultIndicator;
-  }
-
-  void _handleIndicatorChange(int index, MultiChartConfig currentConfig) {
     showIndicator(context, currentConfig.charts[index].indicatorConfig, (
       Indicator? updateIndicator,
     ) {

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invest_agent/model/multi_chart_schema.dart';
@@ -6,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../model/asset_config.dart';
 import '../model/chart_style.dart';
+import '../model/indicator_schema.dart';
 import 'cache_notifier.dart';
 import 'load_database_provider.dart';
 
@@ -63,7 +66,6 @@ class MultiChartNotifier extends _$MultiChartNotifier {
         );
 
         return MultiChartNotifierState(
-          // cachedCharts: _filter(cacheAsync.value ?? const []),
           cachedCharts: cacheAsync.value ?? const [],
         );
       },
@@ -89,15 +91,14 @@ class MultiChartNotifier extends _$MultiChartNotifier {
         .fetchAll();
 
     if (!ref.mounted) return items;
-    // state = state.copyWith(newCache: _filter(items));
     state = state.copyWith(newCache: items);
     return items;
   }
 
-  Future<void> addEntry(MultiChartConfig entry) async {
-    if (!ref.mounted) return;
+  Future<bool> addEntry(MultiChartConfig entry) async {
+    if (!ref.mounted) return false;
     final path = await _getDbPath();
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
 
     final notifier = ref.read(
       cacheProvider<MultiChartConfig, MultiChartConfigSchema>(
@@ -107,14 +108,15 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     );
     await notifier.addEntry(entry);
 
-    if (!ref.mounted) return;
-    await fetchAll();
+    if (!ref.mounted) return false;
+    final res = await fetchAll().then((value) => true, onError: (_) => false);
+    return res;
   }
 
-  Future<void> updateMultiChart(MultiChartConfig entry) async {
-    if (!ref.mounted) return;
+  Future<bool> updateMultiChart(MultiChartConfig entry) async {
+    if (!ref.mounted) return false;
     final path = await _getDbPath();
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
 
     final notifier = ref.read(
       cacheProvider<MultiChartConfig, MultiChartConfigSchema>(
@@ -124,14 +126,15 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     );
     await notifier.updateEntry(entry);
 
-    if (!ref.mounted) return;
-    await fetchAll();
+    if (!ref.mounted) return false;
+    final res = await fetchAll().then((value) => true, onError: (_) => false);
+    return res;
   }
 
-  Future<void> deleteEntry(MultiChartConfig entry) async {
-    if (!ref.mounted) return;
+  Future<bool> deleteEntry(MultiChartConfig entry) async {
+    if (!ref.mounted) return false;
     final path = await _getDbPath();
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
 
     final notifier = ref.read(
       cacheProvider<MultiChartConfig, MultiChartConfigSchema>(
@@ -141,14 +144,15 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     );
     await notifier.deleteEntry(entry);
 
-    if (!ref.mounted) return;
-    await fetchAll();
+    if (!ref.mounted) return false;
+    final res = await fetchAll().then((value) => true, onError: (_) => false);
+    return res;
   }
 
-  Future<void> clearAll() async {
-    if (!ref.mounted) return;
+  Future<bool> clearAll() async {
+    if (!ref.mounted) return false;
     final path = await _getDbPath();
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
 
     final notifier = ref.read(
       cacheProvider<MultiChartConfig, MultiChartConfigSchema>(
@@ -158,27 +162,31 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     );
     await notifier.clearAll();
 
-    if (!ref.mounted) return;
-    await fetchAll();
+    if (!ref.mounted) return false;
+    final res = await fetchAll().then((value) => true, onError: (_) => false);
+    return res;
   }
 
-  Future<void> changePeriodType(
+  Future<bool> changePeriodType(
     MultiChartKey key,
     PeriodType periodType,
   ) async {
     final toUpdateCharts = state.cachedCharts.where(
       (multiChart) => multiChart.key == key,
     );
+    bool res = false;
     for (final chart in toUpdateCharts) {
       final newChart = chart.copyWith(newPeriodType: periodType);
-      await updateMultiChart(newChart);
+      res = await updateMultiChart(newChart);
     }
+    return res;
   }
 
-  Future<void> changeChartStyle(MultiChartKey key, ChartStyle style) async {
+  Future<bool> changeChartStyle(MultiChartKey key, ChartStyle style) async {
     final toUpdateCharts = state.cachedCharts.where(
       (multiChart) => multiChart.key == key,
     );
+    bool res = false;
     for (final chart in toUpdateCharts) {
       if (chart.hasPriceChart) {
         final newMainChart = chart.mainChart.copyWith(drawingType: style);
@@ -189,10 +197,123 @@ class MultiChartNotifier extends _$MultiChartNotifier {
           final updatedCharts = List<ChartConfig>.from(chart.charts);
           updatedCharts[mainChartIdx] = newMainChart;
           final newChart = chart.copyWith(newCharts: updatedCharts);
-          await updateMultiChart(newChart);
+          res = await updateMultiChart(newChart);
         }
       }
     }
+    return res;
+  }
+
+  Future<bool> addIndicatorChart(
+    MultiChartKey key,
+    AssetConfig? asset,
+    Indicator toAddIndicator,
+  ) async {
+    if (toAddIndicator.type == IndicatorType.price) return false;
+
+    final matchedMultiChart = state.cachedCharts.isNotEmpty
+        ? state.cachedCharts.firstWhere(
+            (multiChart) => multiChart.key == key && multiChart.hasPriceChart,
+          )
+        : null;
+
+    if (toAddIndicator.isMainChart()) {
+      final addMultiChart = MultiChartConfig.defaultMultiChart().copyWith(
+        newActiveChart: true,
+        newTitle: MultiChartConfig.generateTitleBy(
+          asset,
+          toAddIndicator,
+          matchedMultiChart?.periodType,
+          toAddIndicator.type.chartStyle,
+        ),
+        newCharts: [
+          ChartConfig(
+            indicatorConfig: toAddIndicator,
+            chartStyle: toAddIndicator.type.chartStyle,
+            mainChart: toAddIndicator.isMainChart(),
+          ),
+        ],
+      );
+      return await addEntry(addMultiChart);
+    } else {
+      final updatingMultiChart = matchedMultiChart?.copyWith(
+        newTitle: MultiChartConfig.generateTitleBy(
+          asset,
+          toAddIndicator,
+          matchedMultiChart.periodType,
+          matchedMultiChart.mainChart.chartStyle,
+        ),
+        newCharts: [
+          ...matchedMultiChart.charts,
+          ChartConfig(
+            indicatorConfig: toAddIndicator,
+            chartStyle: toAddIndicator.type.chartStyle,
+            mainChart: toAddIndicator.isMainChart(),
+          ),
+        ],
+      );
+      return updatingMultiChart != null
+          ? await updateMultiChart(updatingMultiChart)
+          : false;
+    }
+  }
+
+  Future<bool> removeIndicatorChart(
+    MultiChartConfig toUpdateMUtiChart,
+    ChartConfig toRemoveChart,
+  ) async {
+    var res = false;
+    if (toRemoveChart.indicatorConfig.type == IndicatorType.price) return res;
+
+    if (toUpdateMUtiChart.charts.length == 1) {
+      res = await deleteEntry(toUpdateMUtiChart);
+    } else {
+      final updatedCharts = List<ChartConfig>.from(toUpdateMUtiChart.charts)
+        ..remove(toRemoveChart);
+      res = await updateMultiChart(
+        toUpdateMUtiChart.copyWith(newCharts: updatedCharts),
+      );
+    }
+    return res;
+  }
+
+  AsyncValue<List<MultiChartConfig>> filterChartsBy(AssetConfig asset) {
+    final key = MultiChartKey(
+      featureId: asset.id,
+      type: MultiChartFeatureType.asset,
+    );
+    if (!ref.mounted) return AsyncValue.data([]);
+
+    log("multiChartProvider.filterChartsBy ${asset.symbol}");
+    return AsyncValue.data(
+      state.cachedCharts.where((mc) => mc.key == key).toList(),
+    );
+  }
+
+  Future<bool> ensureDefaultChart(AssetConfig asset) async {
+    final key = MultiChartKey(
+      featureId: asset.id,
+      type: MultiChartFeatureType.asset,
+    );
+    if (state.cachedCharts.any((mc) => mc.key == key)) {
+      log(
+        "multiChartProvider.ensureDefaultChart: containing ${asset.symbol} cached multi chart.",
+      );
+      return true;
+    }
+
+    final priceAssetChart = MultiChartConfig.priceMultiChart(
+      asset,
+      PeriodType.year,
+      ChartStyle.line,
+    );
+    log(
+      "multiChartProvider.ensureDefaultChart: adding ${asset.symbol} default multi chart",
+    );
+    final res = await addEntry(priceAssetChart);
+    final tmp = state.cachedCharts.where((mc) => mc.key == key).toList().length;
+    log("multiChartProvider.ensureDefaultChart: added ${asset.symbol} $tmp");
+    return res;
   }
 }
 
@@ -204,31 +325,6 @@ List<MultiChartConfig> sortedMultiCharts(Ref ref, CacheKeyType? type) {
   return charts.toList()..sort((a, b) => a.title.compareTo(b.title));
 }
 
-// TODO: Support MultiChartType values
-@riverpod
-List<MultiChartConfig> multiChartsBy(
-  Ref ref,
-  CacheKeyType? type,
-  AssetConfig asset,
-) {
-  final charts = ref.watch(
-    multiChartProvider(type).select((s) => s.cachedCharts),
-  );
-  final filteredCharts = charts
-      .where(
-        (chart) =>
-            chart.key ==
-            MultiChartKey(
-              featureId: asset.id,
-              type: MultiChartFeatureType.asset,
-            ),
-      )
-      .map((chart) => chart.copyWith(newFeature: asset))
-      .toList();
-  return filteredCharts;
-}
-
-// TODO: Support MultiChartType values
 @riverpod
 Future<void> removeMultiChartBy(
   Ref ref,

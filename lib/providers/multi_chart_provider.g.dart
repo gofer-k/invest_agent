@@ -59,7 +59,7 @@ final class MultiChartNotifierProvider
 }
 
 String _$multiChartNotifierHash() =>
-    r'706878f56b1378072a68f9c2b8f1a3d72aff3c3a';
+    r'fa73b3e907b25699cb50154301765276a1190d7c';
 
 final class MultiChartNotifierFamily extends $Family
     with
@@ -190,93 +190,6 @@ final class SortedMultiChartsFamily extends $Family
 
   @override
   String toString() => r'sortedMultiChartsProvider';
-}
-
-@ProviderFor(multiChartsBy)
-final multiChartsByProvider = MultiChartsByFamily._();
-
-final class MultiChartsByProvider
-    extends
-        $FunctionalProvider<
-          List<MultiChartConfig>,
-          List<MultiChartConfig>,
-          List<MultiChartConfig>
-        >
-    with $Provider<List<MultiChartConfig>> {
-  MultiChartsByProvider._({
-    required MultiChartsByFamily super.from,
-    required (CacheKeyType?, AssetConfig) super.argument,
-  }) : super(
-         retry: null,
-         name: r'multiChartsByProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$multiChartsByHash();
-
-  @override
-  String toString() {
-    return r'multiChartsByProvider'
-        ''
-        '$argument';
-  }
-
-  @$internal
-  @override
-  $ProviderElement<List<MultiChartConfig>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  List<MultiChartConfig> create(Ref ref) {
-    final argument = this.argument as (CacheKeyType?, AssetConfig);
-    return multiChartsBy(ref, argument.$1, argument.$2);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<MultiChartConfig> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<List<MultiChartConfig>>(value),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MultiChartsByProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$multiChartsByHash() => r'05e805330799094f26e8024e1235268e5d7b1b58';
-
-final class MultiChartsByFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          List<MultiChartConfig>,
-          (CacheKeyType?, AssetConfig)
-        > {
-  MultiChartsByFamily._()
-    : super(
-        retry: null,
-        name: r'multiChartsByProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  MultiChartsByProvider call(CacheKeyType? type, AssetConfig asset) =>
-      MultiChartsByProvider._(argument: (type, asset), from: this);
-
-  @override
-  String toString() => r'multiChartsByProvider';
 }
 
 @ProviderFor(removeMultiChartBy)

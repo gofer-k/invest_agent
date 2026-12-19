@@ -64,7 +64,6 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 
 ### - convert time controller to provider
 
-- support customizable interval for chart (list defined intervals: 1M, 3, M, 6M, 1Y, 3Y, 5Y, MAX)
 - extend assets config for assets type type (equity, bonds, regions: usa, acits, emi, pol)
 - display candles signals
 - custom style visualization, themes
@@ -73,6 +72,8 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 
 ### BUGS:
 
+- adding an indicator to bare asset's multi chart (price only) leads to delete price chart.
+- Update multi chart's Indicators!!!
 - the date with vertical line is not match to a chart data
 - Incorrect Bollinger bands' results or chart's drawing ?!
 - Test indicator config dialog: Volume

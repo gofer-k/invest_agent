@@ -3,23 +3,25 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:invest_agent/model/cache_schema.dart';
+import 'package:invest_agent/model/chart_style.dart';
 
 enum IndicatorType {
-  price("Price", "Price"),
-  bollingerBands("Bollinger Bands", "Bollinger Bands"),
-  sma("Simple Moving Average", "SMA"),
-  ema("Exponential Moving Average", "EMA"),
-  macd("Moving Average Convergence/Divergence", "MACD"),
-  rsi("Relative Strength Index", "RSI"),
-  volume("Volume", "Volume"),
-  undefined("Undefined", ""),
-  kst("Know Sure Thing", "KST"),
-  roc("Rate of Change", "ROC");
+  price("Price", "Price", ChartStyle.line),
+  bollingerBands("Bollinger Bands", "Bollinger Bands", ChartStyle.line),
+  sma("Simple Moving Average", "SMA", ChartStyle.line),
+  ema("Exponential Moving Average", "EMA", ChartStyle.line),
+  macd("Moving Average Convergence/Divergence", "MACD", ChartStyle.line),
+  rsi("Relative Strength Index", "RSI", ChartStyle.line),
+  volume("Volume", "Volume", ChartStyle.bars),
+  undefined("Undefined", "", ChartStyle.undefined),
+  kst("Know Sure Thing", "KST", ChartStyle.line),
+  roc("Rate of Change", "ROC", ChartStyle.line);
 
-  const IndicatorType(this.label, this.shortName);
+  const IndicatorType(this.label, this.shortName, this.chartStyle);
 
   final String label;
   final String shortName;
+  final ChartStyle chartStyle; // default displaying style
 
   @override
   String toString() => shortName;

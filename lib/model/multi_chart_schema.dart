@@ -210,6 +210,7 @@ class MultiChartConfigSchema extends CacheSchema {
   int get hashCode => runtimeType.hashCode;
 }
 
+// All multi charts grouped by (a feature id,  multi chart type)
 class MultiChartKey {
   final int featureId;
   final MultiChartFeatureType type;
@@ -248,8 +249,9 @@ class MultiChartConfig extends Cache {
       charts.where((e) => !e.mainChart).toList();
 
   bool get hasPriceChart =>
+      charts.isNotEmpty &&
       charts.firstWhere((e) => e.mainChart).indicatorConfig.type ==
-      IndicatorType.price;
+          IndicatorType.price;
 
   MultiChartConfig({
     required this.id,
