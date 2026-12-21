@@ -236,8 +236,12 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
                                     IndicatorOverlayTaskbar(
                                       indicator:
                                           chart.charts[i].indicatorConfig,
-                                      onChange: () =>
-                                          _handleIndicatorChange(ref, i, chart),
+                                      onChange: () => _handleIndicatorChange(
+                                        ref,
+                                        chart.key,
+                                        chart,
+                                        chart.charts[i],
+                                      ),
                                       onDelete: () => _handleDeleteIndicator(
                                         ref,
                                         chart.charts[i],
@@ -344,79 +348,26 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     }
   }
 
-  void _handleIndicatorChange(
+  Future<void> _handleIndicatorChange(
     WidgetRef ref,
-    int index,
+    MultiChartKey multiChartKey,
     MultiChartConfig currentConfig,
-  ) {
-    showIndicator(context, currentConfig.charts[index].indicatorConfig, (
+    ChartConfig indicatorChart,
+  ) async {
+    showIndicator(context, indicatorChart.indicatorConfig, (
       Indicator? updateIndicator,
-    ) {
+    ) async {
       if (updateIndicator != null) {
-        final formerIndicatorMainChart = currentConfig
-            .charts[index]
-            .indicatorConfig
-            .isMainChart();
-        final updatedIndicatorMainChart = updateIndicator.isMainChart();
-        final List<ChartConfig> updatedCharts = List.from(currentConfig.charts);
-
-        // currentConfig not changed main chart state
-        if (formerIndicatorMainChart == updatedIndicatorMainChart) {
-          final updateChart = currentConfig.charts[index].copyWith(
-            newIndicatorConfig: updateIndicator,
-            mainChart: updatedIndicatorMainChart,
-          );
-          updatedCharts[index] = updateChart;
-          final updatedConfig = currentConfig.copyWith(
-            newCharts: updatedCharts,
-          );
-          ref
-              .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-              .updateMultiChart(updatedConfig);
-        }
-        // currentConfig changed main chart state
-        else {
-          // Migrate current indicator to the main one
-          if (updatedIndicatorMainChart) {
-            updatedCharts.removeAt(index);
-            final shrinkConfig = currentConfig.copyWith(
-              newCharts: updatedCharts,
-              newActiveChart: formerIndicatorMainChart,
+        final res = await ref
+            .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
+            .updateIndicatorChart(
+              multiChartKey,
+              currentConfig,
+              indicatorChart,
+              updateIndicator,
             );
-            ref
-                .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-                .updateMultiChart(shrinkConfig);
-
-            final updatedIndicator = updateIndicator.copyWith(
-              isMainChart: true,
-            );
-            ref
-                .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-                .addEntry(
-                  currentConfig.copyWith(
-                    newId: MultiChartConfig.defaultId,
-                    newTitle: MultiChartConfig.generateTitleBy(
-                      currentConfig.feature as AssetConfig,
-                      updateIndicator,
-                      currentConfig.periodType,
-                      currentConfig.mainChart.chartStyle,
-                    ),
-                    newCharts: [
-                      ChartConfig(
-                        mainChart: updatedIndicatorMainChart,
-                        chartStyle: currentConfig.mainChart.chartStyle,
-                        indicatorConfig: updatedIndicator,
-                      ),
-                    ],
-                  ),
-                );
-          }
-          // remove updated currentConfig with main chart from the cache
-          else {
-            ref
-                .read(multiChartProvider(CacheKeyType.analysisCache).notifier)
-                .deleteEntry(currentConfig);
-          }
+        if (res) {
+          setState(() => _selectedIndicator = updateIndicator);
         }
       }
     });

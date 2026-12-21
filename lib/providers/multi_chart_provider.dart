@@ -261,6 +261,85 @@ class MultiChartNotifier extends _$MultiChartNotifier {
     }
   }
 
+  Future<bool> updateIndicatorChart(
+    MultiChartKey key,
+    MultiChartConfig multiConfig,
+    ChartConfig oldIndicatorChart,
+    Indicator toUpdateIndicator,
+  ) async {
+    // 1. Indicator change mainChart flag state:
+    //  a. newIndicator.mainChart == true && oldIndicatorChart.Indicator.mainChart != newIndicator.mainChart:
+    ////  - create a new  multiChart with with ChartConfig with newIndicator
+    ////  - oldIndicatorChart is the last multiChart's one -> remove multiChart
+    ////    or remove oldIndicatorChart from multiConfig
+    //  b. newIndicator.mainChart == false && oldIndicatorChart.Indicator.mainChart != newIndicator.mainChart:
+    //  - oldIndicatorChart move to price multiChart
+    //  - oldIndicatorChart is the last multiChart's one -> remove multiChart
+    //    or remove oldIndicatorChart from multiConfig
+    var res = false;
+    final updatingMainFlag = toUpdateIndicator.isMainChart();
+
+    // newIndicator.mainChart == true && oldIndicatorChart.Indicator.mainChart != newIndicator.mainChart:
+    if (updatingMainFlag && oldIndicatorChart.mainChart != updatingMainFlag) {
+      // Migrate updated indicator's chart to the new multi chart config
+      final newMultiChart = MultiChartConfig.defaultMultiChart().copyWith(
+        newCharts: [
+          ChartConfig(
+            mainChart: updatingMainFlag,
+            indicatorConfig: toUpdateIndicator,
+            chartStyle: toUpdateIndicator.type.chartStyle,
+          ),
+        ],
+        newActiveChart: true,
+        newFeature: multiConfig.feature,
+        newTitle: MultiChartConfig.generateTitleBy(
+          multiConfig.feature as AssetConfig,
+          toUpdateIndicator,
+          multiConfig.periodType,
+          toUpdateIndicator.type.chartStyle,
+        ),
+        newPeriodType: multiConfig.periodType,
+      );
+      res = await addEntry(newMultiChart);
+      if (!res) return false;
+
+      final updatedMultiChart = multiConfig.copyWith(
+        newCharts: multiConfig.charts
+            .where((chart) => chart != oldIndicatorChart)
+            .toList(),
+      );
+
+      // oldIndicatorChart is the last multiChart's one -> remove multiChart
+      if (updatedMultiChart.charts.isEmpty) {
+        res = await deleteEntry(multiConfig);
+      }
+      // or remove oldIndicatorChart from multiConfig
+      else {
+        res = await updateMultiChart(updatedMultiChart);
+      }
+    }
+    // oldIndicator.mainChart -> newIndicator.overlayChart -> delete the multiChart with the all its overlay charts
+    else if (!updatingMainFlag &&
+        oldIndicatorChart.mainChart != updatingMainFlag) {
+      res = await deleteEntry(multiConfig);
+    }
+    // updatingMainFlag = false && oldIndicatorChart.mainChart
+    else {
+      final updatedChartConfig = oldIndicatorChart.copyWith(
+        newIndicatorConfig: toUpdateIndicator,
+        drawingType: toUpdateIndicator.type.chartStyle,
+        mainChart: updatingMainFlag,
+      );
+      final updatedCharts = multiConfig.charts.map((chart) {
+        return chart == oldIndicatorChart ? updatedChartConfig : chart;
+      }).toList();
+      final updatedMultiChart = multiConfig.copyWith(newCharts: updatedCharts);
+      res = await updateMultiChart(updatedMultiChart);
+    }
+
+    return res;
+  }
+
   Future<bool> removeIndicatorChart(
     MultiChartConfig toUpdateMUtiChart,
     ChartConfig toRemoveChart,

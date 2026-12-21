@@ -58,22 +58,17 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 
 ## - support user strategies
 
-- display multi vertical chart's key values (with custom colorful labels)
 - display portfolio result's curve or signal points onto the chart
+- display multi vertical chart's key values (with custom colorful labels)
 - How to check out portfolio's metrics results
-
-### - convert time controller to provider
-
 - extend assets config for assets type type (equity, bonds, regions: usa, acits, emi, pol)
 - display candles signals
 - custom style visualization, themes
-- improve performance of visualization
+- improve performance of visualization ?!
 - various signals: Golden/Death cross, EMA signal
 
 ### BUGS:
 
-- adding an indicator to bare asset's multi chart (price only) leads to delete price chart.
-- Update multi chart's Indicators!!!
 - the date with vertical line is not match to a chart data
 - Incorrect Bollinger bands' results or chart's drawing ?!
 - Test indicator config dialog: Volume
