@@ -52,7 +52,7 @@ class TooltipOverlay extends StatelessWidget {
                   if (data.data.isNotEmpty)
                     ...entry.extras.entries.map(
                       (e) => Text(
-                        "${e.key}: ${e.value}",
+                        "${e.key}: ${e.value.toStringAsFixed(2)}",
                         style: const TextStyle(color: Colors.white),
                       ),
                     ),
