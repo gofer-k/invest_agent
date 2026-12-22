@@ -3,10 +3,10 @@ import 'package:invest_agent/widgets/charts/overlay_chart.dart';
 
 import '../../model/chart_style.dart';
 import '../../model/results/indicator/indicator_result.dart';
-import '../../model/results/indicator/price_result.dart';
+import '../../model/results/indicator/volume_result.dart';
 
 class OverlayVolume extends OverlayChart {
-  final List<IndexPriceItem> _data;
+  final List<Volume> _data;
   final Color upVolumeColor;
   final Color downVolumeColor;
   final double barWidth;
@@ -14,7 +14,7 @@ class OverlayVolume extends OverlayChart {
   OverlayVolume({
     super.overlayType = OverlayType.volume,
     super.chartStyle = ChartStyle.bars,
-    required List<IndexPriceItem> data,
+    required List<Volume> data,
     this.upVolumeColor = Colors.green,
     this.downVolumeColor = Colors.redAccent,
     this.barWidth = 3.0,
@@ -37,10 +37,8 @@ class OverlayVolume extends OverlayChart {
     if (visibleData.isEmpty) return;
 
     double maxVolume = visibleData
-        .map((e) => e.volume)
+        .map((e) => e.volume ?? 0.0)
         .reduce((current, next) => current > next ? current : next);
-
-    if (maxVolume == 0) return;
 
     final paintUp = Paint()
       ..color = upVolumeColor
@@ -53,16 +51,17 @@ class OverlayVolume extends OverlayChart {
       ..strokeCap = StrokeCap.butt;
 
     for (final price in visibleData) {
+      final vol = price.volume ?? 0.0;
+
       final x = ctx.dateToPos(price.dateTime, size);
-      final vol = price.volume;
-      final barHeight = (vol / maxVolume) * size.height * 0.75;
+      final barHeight = (vol.abs() / maxVolume) * size.height * 0.75;
       final yTop = size.height - barHeight;
       final yBottom = size.height;
 
       canvas.drawLine(
         Offset(x, yTop),
         Offset(x, yBottom),
-        vol > 0 ? paintUp : paintDown,
+        vol.isNegative ? paintUp : paintDown,
       );
     }
   }

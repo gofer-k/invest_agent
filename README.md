@@ -58,6 +58,8 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 
 ## - support user strategies
 
+- display Volume indicator data to progress (customize cart style, colors, interval range (day,
+  week))
 - display portfolio result's curve or signal points onto the chart
 - display multi vertical chart's key values (with custom colorful labels)
 - How to check out portfolio's metrics results
@@ -71,4 +73,3 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 
 - the date with vertical line is not match to a chart data
 - Incorrect Bollinger bands' results or chart's drawing ?!
-- Test indicator config dialog: Volume

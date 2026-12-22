@@ -9,6 +9,7 @@ import 'package:invest_agent/widgets/charts/indicator_overlay_taskbar.dart';
 import 'package:invest_agent/widgets/charts/main_overlay_taskbar.dart';
 import 'package:invest_agent/widgets/charts/overlay_ema.dart';
 import 'package:invest_agent/widgets/charts/overlay_roc.dart';
+import 'package:invest_agent/widgets/charts/overlay_volume.dart';
 import 'package:invest_agent/widgets/charts/sync_chart.dart';
 
 import '../../model/asset_config.dart';
@@ -25,6 +26,7 @@ import '../../model/results/indicator/price_result.dart';
 import '../../model/results/indicator/roc_result.dart';
 import '../../model/results/indicator/rsi_result.dart';
 import '../../model/results/indicator/sma_result.dart';
+import '../../model/results/indicator/volume_result.dart';
 import '../../providers/load_database_provider.dart';
 import '../../providers/multi_chart_provider.dart';
 import '../../providers/time_intervals_session.dart';
@@ -524,6 +526,9 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
               upperBound: upperBound,
               baseLevel: baseLevel,
             );
+          case IndicatorType.volume:
+            final volumeResult = result as VolumeResult;
+            return OverlayVolume(data: volumeResult.getPoints());
           case _:
             return EmptyOverlayChart();
         }

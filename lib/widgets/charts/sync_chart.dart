@@ -8,6 +8,7 @@ import 'package:invest_agent/model/multi_chart_schema.dart';
 import 'package:invest_agent/model/results/indicator/kst_result.dart';
 import 'package:invest_agent/model/results/indicator/price_result.dart';
 import 'package:invest_agent/model/results/indicator/rsi_result.dart';
+import 'package:invest_agent/model/results/indicator/volume_result.dart';
 import 'package:invest_agent/utils/chart_utils.dart';
 import 'package:invest_agent/widgets/charts/controllers/crosshair_controller.dart';
 import 'package:invest_agent/widgets/charts/controllers/time_controller.dart';
@@ -400,7 +401,7 @@ class _SyncChartState extends ConsumerState<SyncChart> {
       OverlayType.volume => TooltipItem(
         overlayType: OverlayType.volume,
         time: snappedItem.dateTime,
-        value: (snappedItem as IndexPriceItem).volume,
+        value: (snappedItem as Volume).volume,
       ),
     };
   }

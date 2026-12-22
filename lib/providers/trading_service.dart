@@ -26,6 +26,7 @@ import '../model/results/indicator/price_result.dart' as model;
 import '../model/results/indicator/roc_result.dart';
 import '../model/results/indicator/rsi_result.dart';
 import '../model/results/indicator/sma_result.dart';
+import '../model/results/indicator/volume_result.dart';
 
 part 'trading_service.g.dart';
 
@@ -250,7 +251,8 @@ class TradingService extends _$TradingService {
       schema.IndicatorType.roc => RocResult.fromProto(series, indicatorType),
       schema.IndicatorType.rsi => RsiResult.fromProto(series, indicatorType),
       schema.IndicatorType.sma => SmaResult.fromProto(series, indicatorType),
-      // schema.IndicatorType.volume => VolumeResult.fromProto(series, indicatorType),
+      schema.IndicatorType.volume => VolumeResult.fromProto(series, indicatorType,
+      ),
       _ => null,
     };
   }
