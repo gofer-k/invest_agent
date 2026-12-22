@@ -11,7 +11,7 @@ class OverlayExponentialMovingAverage extends OverlayChart {
   final double strokeWidth;
 
   OverlayExponentialMovingAverage({
-    super.overlayType = OverlayType.movingAverage,
+    super.overlayType = OverlayType.ema,
     super.chartStyle = ChartStyle.line,
     required List<ExponentialMovingAverage> data,
     required this.emaColors,
