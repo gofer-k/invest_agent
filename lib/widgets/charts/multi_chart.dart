@@ -528,7 +528,10 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
             );
           case IndicatorType.volume:
             final volumeResult = result as VolumeResult;
-            return OverlayVolume(data: volumeResult.getPoints());
+            return OverlayVolume(
+              data: volumeResult,
+              chartStyle: chart.chartStyle,
+            );
           case _:
             return EmptyOverlayChart();
         }

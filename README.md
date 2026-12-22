@@ -58,8 +58,9 @@ protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/pr
 
 ## - support user strategies
 
-- display Volume indicator data to progress (customize cart style, colors, interval range (day,
-  week))
+- display Volume indicator data to progress (customize chart style, interval range (day,
+- customize indicator chart styles (chart's config)
+  week), customize the bar width by interval range))
 - display portfolio result's curve or signal points onto the chart
 - display multi vertical chart's key values (with custom colorful labels)
 - How to check out portfolio's metrics results
