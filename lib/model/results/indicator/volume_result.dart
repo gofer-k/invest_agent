@@ -94,15 +94,6 @@ class VolumeResult extends BaseIndicatorResult {
     final points = protoResult.points
         .map((p) {
           return Volume.fromJson(p.dateTime.toDateTime(), p.values);
-          //   window: p.values[VolumeParam.window.name]?.toInt(),
-          //   smooth: p.values[VolumeParam.smooth.name]?.toInt(),
-          //   smoothingType:
-          //       IndicatorType.values.firstWhereOrNull(
-          //         (e) => e.index == p.values[VolumeParam.smoothType.name]?.toInt(),
-          //       ) ??
-          //       IndicatorType.sma,
-          //   volume: p.values[VolumeParam.volume.name] ?? 0.0,
-          // );
         })
         .nonNulls
         .toList();
