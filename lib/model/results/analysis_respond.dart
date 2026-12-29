@@ -4,40 +4,6 @@ import '../period_type.dart';
 import 'indicator/indicator_result.dart';
 import 'indicator/price_result.dart';
 
-class GoldenCross extends BaseIndicatorValue{
-  final int? cross;
-
-  GoldenCross({required super.dateTime, this.cross});
-
-  static GoldenCross? fromJson(DateTime dateTime, Map<String, dynamic> jsonMap) {
-    return GoldenCross(
-       dateTime: dateTime,
-       cross: int.tryParse(jsonMap['golden_cross']),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    "golden_cross": cross,
-  };
-}
-
-class DeathCross extends BaseIndicatorValue{
-  final int? cross;
-
-  DeathCross({required super.dateTime, this.cross});
-
-  static GoldenCross? fromJson(DateTime dateTime, Map<String, dynamic> jsonMap) {
-    return GoldenCross(
-      dateTime: dateTime,
-      cross: int.tryParse(jsonMap['dead_cross']),
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    "dead_cross": cross,
-  };
-}
-
 enum CandleDetectorType {
   hammer,
   doji,
@@ -46,9 +12,13 @@ enum CandleDetectorType {
   invertedHammer,
   shootingStar,
 }
+
 CandleDetectorType? candleDetectorTypeFromString(String value) {
   try {
-    return CandleDetectorType.values.firstWhere((e) => e.name.contains(value.toLowerCase()), orElse: () => CandleDetectorType.doji);
+    return CandleDetectorType.values.firstWhere(
+      (e) => e.name.contains(value.toLowerCase()),
+      orElse: () => CandleDetectorType.doji,
+    );
   } catch (e) {
     return CandleDetectorType.doji;
   }
@@ -58,9 +28,11 @@ class CandleDetector {
   final String typeName; // Original string for extendability
   final double? price;
   final double? strength;
+
   const CandleDetector({required this.typeName, this.price, this.strength});
 
-  CandleDetectorType? get type => CandleDetectorType.values.where((e) => e.name == typeName).firstOrNull;
+  CandleDetectorType? get type =>
+      CandleDetectorType.values.where((e) => e.name == typeName).firstOrNull;
 
   static CandleDetector? fromJson(String typeName, dynamic jsonMap) {
     if (jsonMap is! Map<String, dynamic>) return null;
@@ -70,10 +42,7 @@ class CandleDetector {
     return CandleDetector(typeName: typeName, price: price, strength: strength);
   }
 
-  Map<String, dynamic> toJson() => {
-    "price": price,
-    "strength": strength,
-  };
+  Map<String, dynamic> toJson() => {"price": price, "strength": strength};
 }
 
 class CandleStickItem extends BaseIndicatorValue {
@@ -84,10 +53,30 @@ class CandleStickItem extends BaseIndicatorValue {
   final double? volume;
   final Map<String, CandleDetector> detectors;
 
-  const CandleStickItem({required super.dateTime, this.openPrice, this.closePrice, this.highPrice, this.lowPrice, this.volume, required this.detectors});
+  const CandleStickItem({
+    required super.dateTime,
+    this.openPrice,
+    this.closePrice,
+    this.highPrice,
+    this.lowPrice,
+    this.volume,
+    required this.detectors,
+  });
 
-  static CandleStickItem? fromJson(DateTime dateTime, double? openPrice, double? closePrice, double? highPrice, double? lowPrice, double? volume, Map<String, dynamic> jsonMap) {
-    if (openPrice == null || closePrice == null || highPrice == null || lowPrice == null || volume == null)  {
+  static CandleStickItem? fromJson(
+    DateTime dateTime,
+    double? openPrice,
+    double? closePrice,
+    double? highPrice,
+    double? lowPrice,
+    double? volume,
+    Map<String, dynamic> jsonMap,
+  ) {
+    if (openPrice == null ||
+        closePrice == null ||
+        highPrice == null ||
+        lowPrice == null ||
+        volume == null) {
       return null;
     }
 
@@ -106,7 +95,7 @@ class CandleStickItem extends BaseIndicatorValue {
       highPrice: highPrice,
       lowPrice: lowPrice,
       volume: volume,
-      detectors: detectors
+      detectors: detectors,
     );
   }
 
@@ -128,7 +117,10 @@ class AnalysisRespond {
     PeriodType? period,
     List<IndexPriceItem>? priceData,
     List<CandleStickItem>? candles,
-    double? priceRange, double? maxPrice, double? minPrice}) {
+    double? priceRange,
+    double? maxPrice,
+    double? minPrice,
+  }) {
     return AnalysisRespond(
       candles ?? this.candles,
       priceData ?? this.priceData,
@@ -157,17 +149,24 @@ class AnalysisRespond {
         final volume = parseNum(metaData["Volume"]);
 
         final jsonCandle = value["candlestick"] as Map<String, dynamic>;
-        final candleItem = CandleStickItem.fromJson(dateTime, openPrice, closePrice, highPrice, lowPrice, volume, jsonCandle);
+        final candleItem = CandleStickItem.fromJson(
+          dateTime,
+          openPrice,
+          closePrice,
+          highPrice,
+          lowPrice,
+          volume,
+          jsonCandle,
+        );
         if (candleItem != null) {
           candles.add(candleItem);
         }
-      }
-      catch (e) {
+      } catch (e) {
         log("ETF agent analysis: Error parsing date: $e");
       }
     });
 
-    if(priceData.isNotEmpty) {
+    if (priceData.isNotEmpty) {
       return AnalysisRespond(candles, priceData, PeriodType.max);
     }
     return null;
@@ -190,8 +189,8 @@ class AnalysisRespond {
             "VolumeZscore": [],
           },
           "candlestick": candles[i].toJson(),
-        }
-    }
+        },
+    },
   };
 }
 
