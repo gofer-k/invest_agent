@@ -1,6 +1,7 @@
 syntax = "proto3";
 
 package trading.indicators;
+import "signals.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -37,6 +38,7 @@ message IndicatorSeries {
   string chart_style = 1; // Maps to ChartStyle enum name
   Indicator config = 2;
   repeated IndicatorPoint points = 3;
+  trading.signals.IndicatorSignalSeries signals = 4;
 }
 
 // Represents a single point in the series (BaseIndicatorValue)

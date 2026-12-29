@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package trading.signals;
+
+import "google/protobuf/timestamp.proto";
+
+enum SignalType {
+  UNDEFINED = 0;
+  DEATHCROSS = 1;
+  GOLDENCROSS = 2;
+}
+
+message IndicatorSignal {
+  SignalType type = 1;
+  string color = 2;  
+}
+
+message IndicatorSignalPoint {
+  google.protobuf.Timestamp timestamp = 1;
+  IndicatorSignal config = 2;
+  double value = 3;
+}
+
+message IndicatorSignalSeries {
+  repeated IndicatorSignalPoint point = 1;
+}
+

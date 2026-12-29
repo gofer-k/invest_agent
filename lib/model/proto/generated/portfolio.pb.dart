@@ -4,7 +4,7 @@
 
 // @dart = 3.3
 
-// ignore_for_file: deprecated_member_use, annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
@@ -33,7 +33,7 @@ class Portfolio extends $pb.GeneratedMessage {
     $core.double? riskFreeRate,
     $core.Iterable<AssetAllocation>? allocations,
   }) {
-    final result = create();
+    final result = Portfolio._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     if (description != null) result.description = description;
@@ -47,23 +47,23 @@ class Portfolio extends $pb.GeneratedMessage {
 
   factory Portfolio.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Portfolio()..mergeFromBuffer(data, registry);
   factory Portfolio.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Portfolio()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Portfolio',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: Portfolio.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aOS(3, _omitFieldNames ? '' : 'description')
     ..aD(4, _omitFieldNames ? '' : 'initialCapital')
     ..aD(5, _omitFieldNames ? '' : 'riskFreeRate')
     ..pPM<AssetAllocation>(6, _omitFieldNames ? '' : 'allocations',
-        subBuilder: AssetAllocation.create)
+        subBuilder: AssetAllocation.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -76,12 +76,14 @@ class Portfolio extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Portfolio() / Portfolio.new instead')
   static Portfolio create() => Portfolio._();
+  static $pb.GeneratedMessage $_createMessage() => Portfolio._();
   @$core.override
-  Portfolio createEmptyInstance() => create();
+  Portfolio createEmptyInstance() => Portfolio._();
   @$core.pragma('dart2js:noInline')
-  static Portfolio getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Portfolio>(create);
+  static Portfolio getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Portfolio>(Portfolio.$_createMessage);
   static Portfolio? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -141,7 +143,7 @@ class AssetAllocation extends $pb.GeneratedMessage {
     $core.int? assetSharesCount,
     $core.Iterable<$1.IndexPriceItem>? price,
   }) {
-    final result = create();
+    final result = AssetAllocation._();
     if (assetId != null) result.assetId = assetId;
     if (targetWeight != null) result.targetWeight = targetWeight;
     if (assetSharesCount != null) result.assetSharesCount = assetSharesCount;
@@ -153,21 +155,21 @@ class AssetAllocation extends $pb.GeneratedMessage {
 
   factory AssetAllocation.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      AssetAllocation()..mergeFromBuffer(data, registry);
   factory AssetAllocation.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      AssetAllocation()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'AssetAllocation',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: AssetAllocation.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'assetId')
     ..aD(2, _omitFieldNames ? '' : 'targetWeight')
     ..aI(3, _omitFieldNames ? '' : 'assetSharesCount')
     ..pPM<$1.IndexPriceItem>(4, _omitFieldNames ? '' : 'price',
-        subBuilder: $1.IndexPriceItem.create)
+        subBuilder: $1.IndexPriceItem.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -181,12 +183,15 @@ class AssetAllocation extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AssetAllocation() / AssetAllocation.new instead')
   static AssetAllocation create() => AssetAllocation._();
+  static $pb.GeneratedMessage $_createMessage() => AssetAllocation._();
   @$core.override
-  AssetAllocation createEmptyInstance() => create();
+  AssetAllocation createEmptyInstance() => AssetAllocation._();
   @$core.pragma('dart2js:noInline')
-  static AssetAllocation getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AssetAllocation>(create);
+  static AssetAllocation getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AssetAllocation>(
+          AssetAllocation.$_createMessage);
   static AssetAllocation? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -227,7 +232,7 @@ class StrategyConfig extends $pb.GeneratedMessage {
     RebalanceFrequency? rebalanceFrequency,
     $2.Struct? customParameters,
   }) {
-    final result = create();
+    final result = StrategyConfig._();
     if (strategyType != null) result.strategyType = strategyType;
     if (rebalanceFrequency != null)
       result.rebalanceFrequency = rebalanceFrequency;
@@ -239,22 +244,22 @@ class StrategyConfig extends $pb.GeneratedMessage {
 
   factory StrategyConfig.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      StrategyConfig()..mergeFromBuffer(data, registry);
   factory StrategyConfig.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      StrategyConfig()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'StrategyConfig',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: StrategyConfig.$_createMessage)
     ..aE<StrategyType>(1, _omitFieldNames ? '' : 'strategyType',
         enumValues: StrategyType.values)
     ..aE<RebalanceFrequency>(2, _omitFieldNames ? '' : 'rebalanceFrequency',
         enumValues: RebalanceFrequency.values)
     ..aOM<$2.Struct>(3, _omitFieldNames ? '' : 'customParameters',
-        subBuilder: $2.Struct.create)
+        subBuilder: $2.Struct.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -268,12 +273,15 @@ class StrategyConfig extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use StrategyConfig() / StrategyConfig.new instead')
   static StrategyConfig create() => StrategyConfig._();
+  static $pb.GeneratedMessage $_createMessage() => StrategyConfig._();
   @$core.override
-  StrategyConfig createEmptyInstance() => create();
+  StrategyConfig createEmptyInstance() => StrategyConfig._();
   @$core.pragma('dart2js:noInline')
-  static StrategyConfig getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<StrategyConfig>(create);
+  static StrategyConfig getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<StrategyConfig>(
+          StrategyConfig.$_createMessage);
   static StrategyConfig? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -327,7 +335,7 @@ class PerformanceMetrics extends $pb.GeneratedMessage {
     $core.double? concentration,
     $core.double? dividendYield,
   }) {
-    final result = create();
+    final result = PerformanceMetrics._();
     if (totalReturn != null) result.totalReturn = totalReturn;
     if (annualizedReturn != null) result.annualizedReturn = annualizedReturn;
     if (volatility != null) result.volatility = volatility;
@@ -352,16 +360,16 @@ class PerformanceMetrics extends $pb.GeneratedMessage {
 
   factory PerformanceMetrics.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      PerformanceMetrics()..mergeFromBuffer(data, registry);
   factory PerformanceMetrics.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      PerformanceMetrics()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'PerformanceMetrics',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: PerformanceMetrics.$_createMessage)
     ..aD(1, _omitFieldNames ? '' : 'totalReturn')
     ..aD(2, _omitFieldNames ? '' : 'annualizedReturn')
     ..aD(3, _omitFieldNames ? '' : 'volatility')
@@ -399,12 +407,15 @@ class PerformanceMetrics extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PerformanceMetrics() / PerformanceMetrics.new instead')
   static PerformanceMetrics create() => PerformanceMetrics._();
+  static $pb.GeneratedMessage $_createMessage() => PerformanceMetrics._();
   @$core.override
-  PerformanceMetrics createEmptyInstance() => create();
+  PerformanceMetrics createEmptyInstance() => PerformanceMetrics._();
   @$core.pragma('dart2js:noInline')
   static PerformanceMetrics getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<PerformanceMetrics>(create);
+      $pb.GeneratedMessage.$_defaultFor<PerformanceMetrics>(
+          PerformanceMetrics.$_createMessage);
   static PerformanceMetrics? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -568,7 +579,7 @@ class EquityCurvePoint extends $pb.GeneratedMessage {
     $core.double? portfolioValue,
     $core.double? drawdown,
   }) {
-    final result = create();
+    final result = EquityCurvePoint._();
     if (timestamp != null) result.timestamp = timestamp;
     if (portfolioValue != null) result.portfolioValue = portfolioValue;
     if (drawdown != null) result.drawdown = drawdown;
@@ -579,18 +590,18 @@ class EquityCurvePoint extends $pb.GeneratedMessage {
 
   factory EquityCurvePoint.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      EquityCurvePoint()..mergeFromBuffer(data, registry);
   factory EquityCurvePoint.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      EquityCurvePoint()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'EquityCurvePoint',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: EquityCurvePoint.$_createMessage)
     ..aOM<$3.Timestamp>(1, _omitFieldNames ? '' : 'timestamp',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..aD(2, _omitFieldNames ? '' : 'portfolioValue')
     ..aD(3, _omitFieldNames ? '' : 'drawdown')
     ..hasRequiredFields = false;
@@ -606,12 +617,15 @@ class EquityCurvePoint extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use EquityCurvePoint() / EquityCurvePoint.new instead')
   static EquityCurvePoint create() => EquityCurvePoint._();
+  static $pb.GeneratedMessage $_createMessage() => EquityCurvePoint._();
   @$core.override
-  EquityCurvePoint createEmptyInstance() => create();
+  EquityCurvePoint createEmptyInstance() => EquityCurvePoint._();
   @$core.pragma('dart2js:noInline')
-  static EquityCurvePoint getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<EquityCurvePoint>(create);
+  static EquityCurvePoint getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EquityCurvePoint>(
+          EquityCurvePoint.$_createMessage);
   static EquityCurvePoint? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -652,7 +666,7 @@ class EvaluatePortfolioRequest extends $pb.GeneratedMessage {
     $3.Timestamp? endDate,
     StrategyConfig? strategyConfig,
   }) {
-    final result = create();
+    final result = EvaluatePortfolioRequest._();
     if (portfolio != null) result.portfolio = portfolio;
     if (startDate != null) result.startDate = startDate;
     if (endDate != null) result.endDate = endDate;
@@ -664,24 +678,24 @@ class EvaluatePortfolioRequest extends $pb.GeneratedMessage {
 
   factory EvaluatePortfolioRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      EvaluatePortfolioRequest()..mergeFromBuffer(data, registry);
   factory EvaluatePortfolioRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      EvaluatePortfolioRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'EvaluatePortfolioRequest',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: EvaluatePortfolioRequest.$_createMessage)
     ..aOM<Portfolio>(1, _omitFieldNames ? '' : 'portfolio',
-        subBuilder: Portfolio.create)
+        subBuilder: Portfolio.$_createMessage)
     ..aOM<$3.Timestamp>(2, _omitFieldNames ? '' : 'startDate',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..aOM<$3.Timestamp>(3, _omitFieldNames ? '' : 'endDate',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..aOM<StrategyConfig>(5, _omitFieldNames ? '' : 'strategyConfig',
-        subBuilder: StrategyConfig.create)
+        subBuilder: StrategyConfig.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -696,12 +710,17 @@ class EvaluatePortfolioRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use EvaluatePortfolioRequest() / EvaluatePortfolioRequest.new instead')
   static EvaluatePortfolioRequest create() => EvaluatePortfolioRequest._();
+  static $pb.GeneratedMessage $_createMessage() => EvaluatePortfolioRequest._();
   @$core.override
-  EvaluatePortfolioRequest createEmptyInstance() => create();
+  EvaluatePortfolioRequest createEmptyInstance() =>
+      EvaluatePortfolioRequest._();
   @$core.pragma('dart2js:noInline')
   static EvaluatePortfolioRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<EvaluatePortfolioRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<EvaluatePortfolioRequest>(
+          EvaluatePortfolioRequest.$_createMessage);
   static EvaluatePortfolioRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -757,7 +776,7 @@ class EvaluatePortfolioResponse extends $pb.GeneratedMessage {
     $core.Iterable<EquityCurvePoint>? equityCurve,
     $3.Timestamp? calculatedAt,
   }) {
-    final result = create();
+    final result = EvaluatePortfolioResponse._();
     if (portfolioId != null) result.portfolioId = portfolioId;
     if (summaryMetrics != null) result.summaryMetrics = summaryMetrics;
     if (equityCurve != null) result.equityCurve.addAll(equityCurve);
@@ -769,23 +788,23 @@ class EvaluatePortfolioResponse extends $pb.GeneratedMessage {
 
   factory EvaluatePortfolioResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      EvaluatePortfolioResponse()..mergeFromBuffer(data, registry);
   factory EvaluatePortfolioResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      EvaluatePortfolioResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'EvaluatePortfolioResponse',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: EvaluatePortfolioResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'portfolioId')
     ..aOM<PerformanceMetrics>(2, _omitFieldNames ? '' : 'summaryMetrics',
-        subBuilder: PerformanceMetrics.create)
+        subBuilder: PerformanceMetrics.$_createMessage)
     ..pPM<EquityCurvePoint>(3, _omitFieldNames ? '' : 'equityCurve',
-        subBuilder: EquityCurvePoint.create)
+        subBuilder: EquityCurvePoint.$_createMessage)
     ..aOM<$3.Timestamp>(4, _omitFieldNames ? '' : 'calculatedAt',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -800,12 +819,18 @@ class EvaluatePortfolioResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use EvaluatePortfolioResponse() / EvaluatePortfolioResponse.new instead')
   static EvaluatePortfolioResponse create() => EvaluatePortfolioResponse._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      EvaluatePortfolioResponse._();
   @$core.override
-  EvaluatePortfolioResponse createEmptyInstance() => create();
+  EvaluatePortfolioResponse createEmptyInstance() =>
+      EvaluatePortfolioResponse._();
   @$core.pragma('dart2js:noInline')
   static EvaluatePortfolioResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<EvaluatePortfolioResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<EvaluatePortfolioResponse>(
+          EvaluatePortfolioResponse.$_createMessage);
   static EvaluatePortfolioResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -853,7 +878,7 @@ class StreamBacktestRequest extends $pb.GeneratedMessage {
     StrategyConfig? strategyConfig,
     $core.double? initialCapital,
   }) {
-    final result = create();
+    final result = StreamBacktestRequest._();
     if (portfolio != null) result.portfolio = portfolio;
     if (startDate != null) result.startDate = startDate;
     if (endDate != null) result.endDate = endDate;
@@ -867,26 +892,26 @@ class StreamBacktestRequest extends $pb.GeneratedMessage {
 
   factory StreamBacktestRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      StreamBacktestRequest()..mergeFromBuffer(data, registry);
   factory StreamBacktestRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      StreamBacktestRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'StreamBacktestRequest',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: StreamBacktestRequest.$_createMessage)
     ..aOM<Portfolio>(1, _omitFieldNames ? '' : 'portfolio',
-        subBuilder: Portfolio.create)
+        subBuilder: Portfolio.$_createMessage)
     ..aOM<$3.Timestamp>(2, _omitFieldNames ? '' : 'startDate',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..aOM<$3.Timestamp>(3, _omitFieldNames ? '' : 'endDate',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..pPM<AssetAllocation>(4, _omitFieldNames ? '' : 'allocations',
-        subBuilder: AssetAllocation.create)
+        subBuilder: AssetAllocation.$_createMessage)
     ..aOM<StrategyConfig>(5, _omitFieldNames ? '' : 'strategyConfig',
-        subBuilder: StrategyConfig.create)
+        subBuilder: StrategyConfig.$_createMessage)
     ..aD(7, _omitFieldNames ? '' : 'initialCapital')
     ..hasRequiredFields = false;
 
@@ -902,12 +927,16 @@ class StreamBacktestRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use StreamBacktestRequest() / StreamBacktestRequest.new instead')
   static StreamBacktestRequest create() => StreamBacktestRequest._();
+  static $pb.GeneratedMessage $_createMessage() => StreamBacktestRequest._();
   @$core.override
-  StreamBacktestRequest createEmptyInstance() => create();
+  StreamBacktestRequest createEmptyInstance() => StreamBacktestRequest._();
   @$core.pragma('dart2js:noInline')
   static StreamBacktestRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<StreamBacktestRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<StreamBacktestRequest>(
+          StreamBacktestRequest.$_createMessage);
   static StreamBacktestRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -976,7 +1005,7 @@ class StreamBacktestResponse extends $pb.GeneratedMessage {
     PerformanceMetrics? runningMetrics,
     $core.bool? isCompleted,
   }) {
-    final result = create();
+    final result = StreamBacktestResponse._();
     if (portfolioId != null) result.portfolioId = portfolioId;
     if (currentSimulatedDate != null)
       result.currentSimulatedDate = currentSimulatedDate;
@@ -991,22 +1020,22 @@ class StreamBacktestResponse extends $pb.GeneratedMessage {
 
   factory StreamBacktestResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      StreamBacktestResponse()..mergeFromBuffer(data, registry);
   factory StreamBacktestResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      StreamBacktestResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'StreamBacktestResponse',
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'trading.portfolio.analytics'),
-      createEmptyInstance: create)
+      createEmptyInstance: StreamBacktestResponse.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'portfolioId')
     ..aOM<$3.Timestamp>(2, _omitFieldNames ? '' : 'currentSimulatedDate',
-        subBuilder: $3.Timestamp.create)
+        subBuilder: $3.Timestamp.$_createMessage)
     ..aD(3, _omitFieldNames ? '' : 'currentPortfolioValue')
     ..aOM<PerformanceMetrics>(4, _omitFieldNames ? '' : 'runningMetrics',
-        subBuilder: PerformanceMetrics.create)
+        subBuilder: PerformanceMetrics.$_createMessage)
     ..aOB(5, _omitFieldNames ? '' : 'isCompleted')
     ..hasRequiredFields = false;
 
@@ -1022,12 +1051,16 @@ class StreamBacktestResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use StreamBacktestResponse() / StreamBacktestResponse.new instead')
   static StreamBacktestResponse create() => StreamBacktestResponse._();
+  static $pb.GeneratedMessage $_createMessage() => StreamBacktestResponse._();
   @$core.override
-  StreamBacktestResponse createEmptyInstance() => create();
+  StreamBacktestResponse createEmptyInstance() => StreamBacktestResponse._();
   @$core.pragma('dart2js:noInline')
   static StreamBacktestResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<StreamBacktestResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<StreamBacktestResponse>(
+          StreamBacktestResponse.$_createMessage);
   static StreamBacktestResponse? _defaultInstance;
 
   @$pb.TagNumber(1)

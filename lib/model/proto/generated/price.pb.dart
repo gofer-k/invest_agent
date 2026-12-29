@@ -4,7 +4,7 @@
 
 // @dart = 3.3
 
-// ignore_for_file: deprecated_member_use, annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
@@ -30,7 +30,7 @@ class IndexPriceItem extends $pb.GeneratedMessage {
     $core.double? volume,
     $0.Timestamp? dateTime,
   }) {
-    final result = create();
+    final result = IndexPriceItem._();
     if (id != null) result.id = id;
     if (assetId != null) result.assetId = assetId;
     if (open != null) result.open = open;
@@ -46,15 +46,15 @@ class IndexPriceItem extends $pb.GeneratedMessage {
 
   factory IndexPriceItem.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      IndexPriceItem()..mergeFromBuffer(data, registry);
   factory IndexPriceItem.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      IndexPriceItem()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'IndexPriceItem',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'trading.price'),
-      createEmptyInstance: create)
+      createEmptyInstance: IndexPriceItem.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id')
     ..aI(2, _omitFieldNames ? '' : 'assetId')
     ..aD(3, _omitFieldNames ? '' : 'open')
@@ -63,7 +63,7 @@ class IndexPriceItem extends $pb.GeneratedMessage {
     ..aD(6, _omitFieldNames ? '' : 'close')
     ..aD(7, _omitFieldNames ? '' : 'volume')
     ..aOM<$0.Timestamp>(8, _omitFieldNames ? '' : 'dateTime',
-        subBuilder: $0.Timestamp.create)
+        subBuilder: $0.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -77,12 +77,15 @@ class IndexPriceItem extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use IndexPriceItem() / IndexPriceItem.new instead')
   static IndexPriceItem create() => IndexPriceItem._();
+  static $pb.GeneratedMessage $_createMessage() => IndexPriceItem._();
   @$core.override
-  IndexPriceItem createEmptyInstance() => create();
+  IndexPriceItem createEmptyInstance() => IndexPriceItem._();
   @$core.pragma('dart2js:noInline')
-  static IndexPriceItem getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<IndexPriceItem>(create);
+  static IndexPriceItem getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<IndexPriceItem>(
+          IndexPriceItem.$_createMessage);
   static IndexPriceItem? _defaultInstance;
 
   @$pb.TagNumber(1)

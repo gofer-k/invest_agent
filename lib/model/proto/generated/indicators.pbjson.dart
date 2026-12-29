@@ -110,6 +110,14 @@ const IndicatorSeries$json = {
       '6': '.trading.indicators.IndicatorPoint',
       '10': 'points'
     },
+    {
+      '1': 'signals',
+      '3': 4,
+      '4': 1,
+      '5': 11,
+      '6': '.trading.signals.IndicatorSignalSeries',
+      '10': 'signals'
+    },
   ],
 };
 
@@ -117,7 +125,9 @@ const IndicatorSeries$json = {
 final $typed_data.Uint8List indicatorSeriesDescriptor = $convert.base64Decode(
     'Cg9JbmRpY2F0b3JTZXJpZXMSHwoLY2hhcnRfc3R5bGUYASABKAlSCmNoYXJ0U3R5bGUSNQoGY2'
     '9uZmlnGAIgASgLMh0udHJhZGluZy5pbmRpY2F0b3JzLkluZGljYXRvclIGY29uZmlnEjoKBnBv'
-    'aW50cxgDIAMoCzIiLnRyYWRpbmcuaW5kaWNhdG9ycy5JbmRpY2F0b3JQb2ludFIGcG9pbnRz');
+    'aW50cxgDIAMoCzIiLnRyYWRpbmcuaW5kaWNhdG9ycy5JbmRpY2F0b3JQb2ludFIGcG9pbnRzEk'
+    'AKB3NpZ25hbHMYBCABKAsyJi50cmFkaW5nLnNpZ25hbHMuSW5kaWNhdG9yU2lnbmFsU2VyaWVz'
+    'UgdzaWduYWxz');
 
 @$core.Deprecated('Use indicatorPointDescriptor instead')
 const IndicatorPoint$json = {

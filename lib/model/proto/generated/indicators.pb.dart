@@ -4,7 +4,7 @@
 
 // @dart = 3.3
 
-// ignore_for_file: deprecated_member_use, annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
 // ignore_for_file: constant_identifier_names
 // ignore_for_file: curly_braces_in_flow_control_structures
 // ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
@@ -15,9 +15,10 @@ import 'dart:core' as $core;
 import 'package:protobuf/protobuf.dart' as $pb;
 import 'package:protobuf/well_known_types/google/protobuf/struct.pb.dart' as $0;
 import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart'
-    as $1;
+    as $2;
 
 import 'indicators.pbenum.dart';
+import 'signals.pb.dart' as $1;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
@@ -31,7 +32,7 @@ class Indicator extends $pb.GeneratedMessage {
     IndicatorType? type,
     $0.Struct? parameters,
   }) {
-    final result = create();
+    final result = Indicator._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     if (type != null) result.type = type;
@@ -43,22 +44,22 @@ class Indicator extends $pb.GeneratedMessage {
 
   factory Indicator.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Indicator()..mergeFromBuffer(data, registry);
   factory Indicator.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Indicator()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Indicator',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'trading.indicators'),
-      createEmptyInstance: create)
+      createEmptyInstance: Indicator.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aE<IndicatorType>(3, _omitFieldNames ? '' : 'type',
         enumValues: IndicatorType.values)
     ..aOM<$0.Struct>(4, _omitFieldNames ? '' : 'parameters',
-        subBuilder: $0.Struct.create)
+        subBuilder: $0.Struct.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -71,12 +72,14 @@ class Indicator extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Indicator() / Indicator.new instead')
   static Indicator create() => Indicator._();
+  static $pb.GeneratedMessage $_createMessage() => Indicator._();
   @$core.override
-  Indicator createEmptyInstance() => create();
+  Indicator createEmptyInstance() => Indicator._();
   @$core.pragma('dart2js:noInline')
-  static Indicator getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Indicator>(create);
+  static Indicator getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Indicator>(Indicator.$_createMessage);
   static Indicator? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -106,7 +109,6 @@ class Indicator extends $pb.GeneratedMessage {
   @$pb.TagNumber(3)
   void clearType() => $_clearField(3);
 
-  // ignore: unintended_html_in_doc_comment
   /// Dynamic parameters (Map<String, dynamic>)
   @$pb.TagNumber(4)
   $0.Struct get parameters => $_getN(3);
@@ -120,13 +122,12 @@ class Indicator extends $pb.GeneratedMessage {
   $0.Struct ensureParameters() => $_ensure(3);
 }
 
-// ignore: unintended_html_in_doc_comment
 /// Represents List<BaseIndicatorResult>
 class IndicatorResultList extends $pb.GeneratedMessage {
   factory IndicatorResultList({
     $core.Iterable<IndicatorSeries>? items,
   }) {
-    final result = create();
+    final result = IndicatorResultList._();
     if (items != null) result.items.addAll(items);
     return result;
   }
@@ -135,18 +136,18 @@ class IndicatorResultList extends $pb.GeneratedMessage {
 
   factory IndicatorResultList.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      IndicatorResultList()..mergeFromBuffer(data, registry);
   factory IndicatorResultList.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      IndicatorResultList()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'IndicatorResultList',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'trading.indicators'),
-      createEmptyInstance: create)
+      createEmptyInstance: IndicatorResultList.$_createMessage)
     ..pPM<IndicatorSeries>(1, _omitFieldNames ? '' : 'items',
-        subBuilder: IndicatorSeries.create)
+        subBuilder: IndicatorSeries.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -160,12 +161,16 @@ class IndicatorResultList extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use IndicatorResultList() / IndicatorResultList.new instead')
   static IndicatorResultList create() => IndicatorResultList._();
+  static $pb.GeneratedMessage $_createMessage() => IndicatorResultList._();
   @$core.override
-  IndicatorResultList createEmptyInstance() => create();
+  IndicatorResultList createEmptyInstance() => IndicatorResultList._();
   @$core.pragma('dart2js:noInline')
   static IndicatorResultList getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<IndicatorResultList>(create);
+      $pb.GeneratedMessage.$_defaultFor<IndicatorResultList>(
+          IndicatorResultList.$_createMessage);
   static IndicatorResultList? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -178,11 +183,13 @@ class IndicatorSeries extends $pb.GeneratedMessage {
     $core.String? chartStyle,
     Indicator? config,
     $core.Iterable<IndicatorPoint>? points,
+    $1.IndicatorSignalSeries? signals,
   }) {
-    final result = create();
+    final result = IndicatorSeries._();
     if (chartStyle != null) result.chartStyle = chartStyle;
     if (config != null) result.config = config;
     if (points != null) result.points.addAll(points);
+    if (signals != null) result.signals = signals;
     return result;
   }
 
@@ -190,21 +197,23 @@ class IndicatorSeries extends $pb.GeneratedMessage {
 
   factory IndicatorSeries.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      IndicatorSeries()..mergeFromBuffer(data, registry);
   factory IndicatorSeries.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      IndicatorSeries()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'IndicatorSeries',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'trading.indicators'),
-      createEmptyInstance: create)
+      createEmptyInstance: IndicatorSeries.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'chartStyle')
     ..aOM<Indicator>(2, _omitFieldNames ? '' : 'config',
-        subBuilder: Indicator.create)
+        subBuilder: Indicator.$_createMessage)
     ..pPM<IndicatorPoint>(3, _omitFieldNames ? '' : 'points',
-        subBuilder: IndicatorPoint.create)
+        subBuilder: IndicatorPoint.$_createMessage)
+    ..aOM<$1.IndicatorSignalSeries>(4, _omitFieldNames ? '' : 'signals',
+        subBuilder: $1.IndicatorSignalSeries.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -218,12 +227,15 @@ class IndicatorSeries extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use IndicatorSeries() / IndicatorSeries.new instead')
   static IndicatorSeries create() => IndicatorSeries._();
+  static $pb.GeneratedMessage $_createMessage() => IndicatorSeries._();
   @$core.override
-  IndicatorSeries createEmptyInstance() => create();
+  IndicatorSeries createEmptyInstance() => IndicatorSeries._();
   @$core.pragma('dart2js:noInline')
-  static IndicatorSeries getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<IndicatorSeries>(create);
+  static IndicatorSeries getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<IndicatorSeries>(
+          IndicatorSeries.$_createMessage);
   static IndicatorSeries? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -248,15 +260,26 @@ class IndicatorSeries extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(3)
   $pb.PbList<IndicatorPoint> get points => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $1.IndicatorSignalSeries get signals => $_getN(3);
+  @$pb.TagNumber(4)
+  set signals($1.IndicatorSignalSeries value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSignals() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSignals() => $_clearField(4);
+  @$pb.TagNumber(4)
+  $1.IndicatorSignalSeries ensureSignals() => $_ensure(3);
 }
 
 /// Represents a single point in the series (BaseIndicatorValue)
 class IndicatorPoint extends $pb.GeneratedMessage {
   factory IndicatorPoint({
-    $1.Timestamp? dateTime,
+    $2.Timestamp? dateTime,
     $core.Iterable<$core.MapEntry<$core.String, $core.double>>? values,
   }) {
-    final result = create();
+    final result = IndicatorPoint._();
     if (dateTime != null) result.dateTime = dateTime;
     if (values != null) result.values.addEntries(values);
     return result;
@@ -266,18 +289,18 @@ class IndicatorPoint extends $pb.GeneratedMessage {
 
   factory IndicatorPoint.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      IndicatorPoint()..mergeFromBuffer(data, registry);
   factory IndicatorPoint.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      IndicatorPoint()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'IndicatorPoint',
       package:
           const $pb.PackageName(_omitMessageNames ? '' : 'trading.indicators'),
-      createEmptyInstance: create)
-    ..aOM<$1.Timestamp>(1, _omitFieldNames ? '' : 'dateTime',
-        subBuilder: $1.Timestamp.create)
+      createEmptyInstance: IndicatorPoint.$_createMessage)
+    ..aOM<$2.Timestamp>(1, _omitFieldNames ? '' : 'dateTime',
+        subBuilder: $2.Timestamp.$_createMessage)
     ..m<$core.String, $core.double>(2, _omitFieldNames ? '' : 'values',
         entryClassName: 'IndicatorPoint.ValuesEntry',
         keyFieldType: $pb.PbFieldType.OS,
@@ -296,24 +319,27 @@ class IndicatorPoint extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use IndicatorPoint() / IndicatorPoint.new instead')
   static IndicatorPoint create() => IndicatorPoint._();
+  static $pb.GeneratedMessage $_createMessage() => IndicatorPoint._();
   @$core.override
-  IndicatorPoint createEmptyInstance() => create();
+  IndicatorPoint createEmptyInstance() => IndicatorPoint._();
   @$core.pragma('dart2js:noInline')
-  static IndicatorPoint getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<IndicatorPoint>(create);
+  static IndicatorPoint getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<IndicatorPoint>(
+          IndicatorPoint.$_createMessage);
   static IndicatorPoint? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $1.Timestamp get dateTime => $_getN(0);
+  $2.Timestamp get dateTime => $_getN(0);
   @$pb.TagNumber(1)
-  set dateTime($1.Timestamp value) => $_setField(1, value);
+  set dateTime($2.Timestamp value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasDateTime() => $_has(0);
   @$pb.TagNumber(1)
   void clearDateTime() => $_clearField(1);
   @$pb.TagNumber(1)
-  $1.Timestamp ensureDateTime() => $_ensure(0);
+  $2.Timestamp ensureDateTime() => $_ensure(0);
 
   /// Flexible map for varied results:
   /// e.g., {"mean": 150.0, "std": 2.5} for SMA, or {"value": 70.0} for RSI

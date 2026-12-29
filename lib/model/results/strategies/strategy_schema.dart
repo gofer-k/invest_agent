@@ -126,12 +126,6 @@ class Strategy extends Cache {
   factory Strategy.from(List<Object?> item) {
     if (item.length >= 3) {
       final strategyId = item[0] as int;
-      // final typeString = (item[1] as String).toLowerCase();
-      // // Resilience: check enum type
-      // final jsonType = StrategyType.values.firstWhere(
-      //         (e) => e.name.toLowerCase() == typeString,
-      //     orElse: () => StrategyType.empty
-      // );
       final jsonParamsString = item[3] as String;
       final jsonParams = jsonDecode(jsonParamsString) as Map<String, dynamic>;
       return Strategy.fromMap(jsonParams, strategyId);

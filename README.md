@@ -25,7 +25,10 @@ sudo apt install protobuf-compiler
 dart pub global activate protoc_plugin
 
 Generate rcp API:
-protoc --dart_out=grpc:lib/model/proto/generated -I proto ./*.proto
+mkdir -p lib/model/proto/generated
+export PATH="$PATH:$HOME/.pub-cache/bin"
+cd <project root folder>
+protoc --dart_out=grpc:lib/model/proto/generated -I lib/model/proto lib/model/proto/*.proto
 
 Generate riverpod API:
 dart run build_runner build --delete-conflicting-outputs

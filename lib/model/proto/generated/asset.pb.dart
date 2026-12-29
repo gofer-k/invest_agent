@@ -30,7 +30,7 @@ class Asset extends $pb.GeneratedMessage {
     $core.String? assetTypeDetails,
     $core.Iterable<$0.IndexPriceItem>? prices,
   }) {
-    final result = create();
+    final result = Asset._();
     if (id != null) result.id = id;
     if (symbol != null) result.symbol = symbol;
     if (currencyCode != null) result.currencyCode = currencyCode;
@@ -44,15 +44,15 @@ class Asset extends $pb.GeneratedMessage {
 
   factory Asset.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Asset()..mergeFromBuffer(data, registry);
   factory Asset.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Asset()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Asset',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'trading.asset'),
-      createEmptyInstance: create)
+      createEmptyInstance: Asset.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'symbol')
     ..aOS(3, _omitFieldNames ? '' : 'currencyCode', protoName: 'currencyCode')
@@ -61,7 +61,7 @@ class Asset extends $pb.GeneratedMessage {
     ..aOS(5, _omitFieldNames ? '' : 'assetTypeDetails',
         protoName: 'assetTypeDetails')
     ..pPM<$0.IndexPriceItem>(6, _omitFieldNames ? '' : 'prices',
-        subBuilder: $0.IndexPriceItem.create)
+        subBuilder: $0.IndexPriceItem.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -74,12 +74,14 @@ class Asset extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Asset() / Asset.new instead')
   static Asset create() => Asset._();
+  static $pb.GeneratedMessage $_createMessage() => Asset._();
   @$core.override
-  Asset createEmptyInstance() => create();
+  Asset createEmptyInstance() => Asset._();
   @$core.pragma('dart2js:noInline')
-  static Asset getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Asset>(create);
+  static Asset getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Asset>(Asset.$_createMessage);
   static Asset? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -135,7 +137,7 @@ class AssetsRequest extends $pb.GeneratedMessage {
   factory AssetsRequest({
     $core.Iterable<Asset>? assets,
   }) {
-    final result = create();
+    final result = AssetsRequest._();
     if (assets != null) result.assets.addAll(assets);
     return result;
   }
@@ -144,16 +146,17 @@ class AssetsRequest extends $pb.GeneratedMessage {
 
   factory AssetsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      AssetsRequest()..mergeFromBuffer(data, registry);
   factory AssetsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      AssetsRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'AssetsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'trading.asset'),
-      createEmptyInstance: create)
-    ..pPM<Asset>(1, _omitFieldNames ? '' : 'assets', subBuilder: Asset.create)
+      createEmptyInstance: AssetsRequest.$_createMessage)
+    ..pPM<Asset>(1, _omitFieldNames ? '' : 'assets',
+        subBuilder: Asset.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -167,12 +170,15 @@ class AssetsRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AssetsRequest() / AssetsRequest.new instead')
   static AssetsRequest create() => AssetsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => AssetsRequest._();
   @$core.override
-  AssetsRequest createEmptyInstance() => create();
+  AssetsRequest createEmptyInstance() => AssetsRequest._();
   @$core.pragma('dart2js:noInline')
-  static AssetsRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AssetsRequest>(create);
+  static AssetsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AssetsRequest>(
+          AssetsRequest.$_createMessage);
   static AssetsRequest? _defaultInstance;
 
   @$pb.TagNumber(1)

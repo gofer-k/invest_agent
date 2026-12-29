@@ -25,7 +25,7 @@ class TradingRequest extends $pb.GeneratedMessage {
     $core.Iterable<$3.IndexPriceItem>? prices,
     $core.Iterable<$4.Indicator>? indicators,
   }) {
-    final result = create();
+    final result = TradingRequest._();
     if (prices != null) result.prices.addAll(prices);
     if (indicators != null) result.indicators.addAll(indicators);
     return result;
@@ -35,19 +35,19 @@ class TradingRequest extends $pb.GeneratedMessage {
 
   factory TradingRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      TradingRequest()..mergeFromBuffer(data, registry);
   factory TradingRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      TradingRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'TradingRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'trading'),
-      createEmptyInstance: create)
+      createEmptyInstance: TradingRequest.$_createMessage)
     ..pPM<$3.IndexPriceItem>(1, _omitFieldNames ? '' : 'prices',
-        subBuilder: $3.IndexPriceItem.create)
+        subBuilder: $3.IndexPriceItem.$_createMessage)
     ..pPM<$4.Indicator>(2, _omitFieldNames ? '' : 'indicators',
-        subBuilder: $4.Indicator.create)
+        subBuilder: $4.Indicator.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -61,12 +61,15 @@ class TradingRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TradingRequest() / TradingRequest.new instead')
   static TradingRequest create() => TradingRequest._();
+  static $pb.GeneratedMessage $_createMessage() => TradingRequest._();
   @$core.override
-  TradingRequest createEmptyInstance() => create();
+  TradingRequest createEmptyInstance() => TradingRequest._();
   @$core.pragma('dart2js:noInline')
-  static TradingRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<TradingRequest>(create);
+  static TradingRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TradingRequest>(
+          TradingRequest.$_createMessage);
   static TradingRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -77,14 +80,13 @@ class TradingRequest extends $pb.GeneratedMessage {
 }
 
 /// Constraint 2: Compliable with IndicatorResultMap
-// ignore: unintended_html_in_doc_comment
 /// (Map<IndicatorType, List<BaseIndicatorResult>>)
 class TradingResponse extends $pb.GeneratedMessage {
   factory TradingResponse({
     $core.Iterable<$core.MapEntry<$core.String, $4.IndicatorResultList>>?
         results,
   }) {
-    final result = create();
+    final result = TradingResponse._();
     if (results != null) result.results.addEntries(results);
     return result;
   }
@@ -93,21 +95,21 @@ class TradingResponse extends $pb.GeneratedMessage {
 
   factory TradingResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      TradingResponse()..mergeFromBuffer(data, registry);
   factory TradingResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      TradingResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'TradingResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'trading'),
-      createEmptyInstance: create)
+      createEmptyInstance: TradingResponse.$_createMessage)
     ..m<$core.String, $4.IndicatorResultList>(
         1, _omitFieldNames ? '' : 'results',
         entryClassName: 'TradingResponse.ResultsEntry',
         keyFieldType: $pb.PbFieldType.OS,
         valueFieldType: $pb.PbFieldType.OM,
-        valueCreator: $4.IndicatorResultList.create,
+        valueCreator: $4.IndicatorResultList.$_createMessage,
         valueDefaultOrMaker: $4.IndicatorResultList.getDefault,
         packageName: const $pb.PackageName('trading'))
     ..hasRequiredFields = false;
@@ -123,12 +125,15 @@ class TradingResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TradingResponse() / TradingResponse.new instead')
   static TradingResponse create() => TradingResponse._();
+  static $pb.GeneratedMessage $_createMessage() => TradingResponse._();
   @$core.override
-  TradingResponse createEmptyInstance() => create();
+  TradingResponse createEmptyInstance() => TradingResponse._();
   @$core.pragma('dart2js:noInline')
-  static TradingResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<TradingResponse>(create);
+  static TradingResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TradingResponse>(
+          TradingResponse.$_createMessage);
   static TradingResponse? _defaultInstance;
 
   /// Key is the IndicatorType (as a string or integer)

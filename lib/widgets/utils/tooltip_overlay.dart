@@ -34,7 +34,7 @@ class TooltipOverlay extends StatelessWidget {
             margin: const EdgeInsets.all(8),
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.black87,
+              color: Colors.grey.withAlpha(58),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
