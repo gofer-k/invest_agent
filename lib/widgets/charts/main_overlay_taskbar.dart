@@ -53,7 +53,7 @@ class _OverlayTaskbarState extends ConsumerState<MainOverlayTaskbar> {
             _buildChartStyleSelector(),
             if (widget.onChartStyleChange != null) const SizedBox(width: 8),
             if (widget.onPeriodChange != null) _buildPeriodSelector(),
-            if (widget.onPeriodChange != null) const SizedBox(width: 8),
+            if (widget.onIndicatorChange != null) const SizedBox(width: 8),
             _buildIndicatorSelector(),
           ],
         ),

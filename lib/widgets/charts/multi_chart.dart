@@ -98,9 +98,7 @@ class _MultiChartViewState extends ConsumerState<MultiChartView> {
     _selectedChartStyle = widget.priceData.style;
     log("_MultiChartViewState.initState");
 
-    // setState(() {
     _ensureDefaultChart();
-    // });
   }
 
   @override

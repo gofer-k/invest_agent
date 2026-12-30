@@ -4,6 +4,9 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:invest_agent/model/cache_schema.dart';
 import 'package:invest_agent/model/chart_style.dart';
+import 'package:invest_agent/model/results/signal_schema.dart';
+import 'package:invest_agent/model/results/signals/death_cross_config.dart';
+import 'package:invest_agent/model/results/signals/golden_cross.dart';
 
 enum IndicatorType {
   price("Price", "Price", ChartStyle.line),
@@ -25,11 +28,22 @@ enum IndicatorType {
 
   @override
   String toString() => shortName;
+
+  static IndicatorType of(String indStr) {
+    return IndicatorType.values.firstWhere(
+      (e) =>
+          e.name == indStr ||
+          e.label == indStr ||
+          e.shortName == indStr ||
+          e.name.toLowerCase() == indStr.toLowerCase(),
+      orElse: () => IndicatorType.undefined,
+    );
+  }
 }
 
 enum IndicatorParam { edit, visible, type, value }
 
-enum IndicatorParamType { int, double, string, color }
+enum IndicatorParamType { bool, int, double, string, color }
 
 class IndicatorSchema implements CacheSchema {
   const IndicatorSchema();
@@ -48,7 +62,8 @@ class IndicatorSchema implements CacheSchema {
       id INTEGER PRIMARY KEY DEFAULT nextval('$sequenceName'),
       name TEXT NOT NULL UNIQUE,
       type TEXT NOT NULL,
-      parameters TEXT, -- JSON string
+      parameters TEXT, -- JSON string,
+      signals TEXT, -- JSON string,
     );
   ''';
 
@@ -62,27 +77,32 @@ class IndicatorSchema implements CacheSchema {
   @override
   String saveOne(Cache cache) {
     final config = cache as Indicator;
+    final signals = jsonEncode(config.signals.map((e) => e.toMap()).toList());
     return '''
       INSERT INTO $tableName 
       VALUES (
       nextval('$sequenceName'),
       '${config.name}',
       '${config.type.name}', 
-      '${jsonEncode(config.parameters)}'
+      '${jsonEncode(config.parameters)}',
+      '$signals'
        ) ON CONFLICT(name) DO UPDATE SET
           type = excluded.type,
-          parameters = excluded.parameters;
+          parameters = excluded.parameters,
+          signals = excluded.signals;
     ''';
   }
 
   @override
   String updateOne(Cache cache) {
     final config = cache as Indicator;
+    final signals = jsonEncode(config.signals.map((e) => e.toMap()).toList());
     return '''
       UPDATE $tableName
       SET name = '${config.name}',
           type = '${config.type.name}',
-          parameters = '${jsonEncode(config.parameters)}'
+          parameters = '${jsonEncode(config.parameters)}',
+          signals = '$signals'
       WHERE id = ${config.id};
     ''';
   }
@@ -110,6 +130,7 @@ class Indicator extends Cache {
   final String name; // friendly an indicator's name
   final IndicatorType type; // an indicator's type
   final Map<String, dynamic> parameters;
+  final Set<SignalChart> signals;
 
   static const String mainChart = "main_chart";
   static int defaultId = -1;
@@ -120,6 +141,7 @@ class Indicator extends Cache {
     required this.name,
     required this.type,
     required this.parameters,
+    this.signals = const {},
   }) : super.from([]);
 
   CacheUniqueKey get uniqueKey {
@@ -133,25 +155,73 @@ class Indicator extends Cache {
     if (item.length >= 4) {
       final jsonParameters = jsonDecode(item[3] as String);
       final typeString = item[2] as String;
-
-      // Resilience: check enum name (sma), label (Simple Moving Average), and shortName (SMA)
-      final jsonType = IndicatorType.values.firstWhere(
-        (e) =>
-            e.name == typeString ||
-            e.label == typeString ||
-            e.shortName == typeString ||
-            e.name.toLowerCase() == typeString.toLowerCase(),
-        orElse: () => IndicatorType.undefined,
-      );
+      final jsonSignals = (item.length > 4 && item[4] != null) ? item[4] : null;
+      final jsonType = IndicatorType.of(typeString);
 
       return Indicator(
         id: item[0] as int,
         name: item[1] as String,
         type: jsonType,
         parameters: jsonParameters,
+        signals: signalsOf(jsonType, jsonSignals),
       );
     }
     return emptyIndicator();
+  }
+
+  static Set<SignalChart> signalsOf(
+    IndicatorType indType,
+    dynamic jsonSignals,
+  ) {
+    Set<SignalChart> result = {};
+    if (jsonSignals == null) return result;
+
+    if (jsonSignals is Set<SignalChart>) {
+      return jsonSignals;
+    }
+
+    if (jsonSignals is List) {
+      for (final item in jsonSignals) {
+        if (item is Map) {
+          final map = Map<String, dynamic>.from(item);
+          final typeStr =
+              map[CrossParams.signalType.name] as String? ??
+              map[SignalParams.type.name] as String? ??
+              '';
+          final signalType = SignalType.of(typeStr);
+          switch (signalType) {
+            case SignalType.deathCross:
+              result.add(DeathCrossConfig.fromMap(indType, map));
+            case SignalType.goldenCross:
+              result.add(GoldenCrossConfig.fromMap(indType, map));
+            case SignalType.undefined:
+              break;
+          }
+        }
+      }
+    } else if (jsonSignals is Map) {
+      jsonSignals.forEach((key, value) {
+        final signalType = SignalType.of(key);
+        final subMap = value is Map
+            ? Map<String, dynamic>.from(value)
+            : Map<String, dynamic>.from(jsonSignals);
+        switch (signalType) {
+          case SignalType.deathCross:
+            result.add(DeathCrossConfig.fromMap(indType, subMap));
+          case SignalType.goldenCross:
+            result.add(GoldenCrossConfig.fromMap(indType, subMap));
+          case SignalType.undefined:
+            break;
+        }
+      });
+    } else if (jsonSignals is String && jsonSignals.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(jsonSignals);
+        return signalsOf(indType, decoded);
+      } catch (_) {}
+    }
+
+    return result;
   }
 
   factory Indicator.fromMap(Map<String, dynamic> item) {
@@ -171,11 +241,13 @@ class Indicator extends Cache {
       type = typeData as IndicatorType? ?? IndicatorType.undefined;
     }
 
+    final jsonSignals = item["signals"];
     return Indicator(
       id: item['id'] as int? ?? defaultId,
       type: type,
       name: item['name'] as String? ?? '',
       parameters: item['parameters'] as Map<String, dynamic>? ?? {},
+      signals: signalsOf(type, jsonSignals),
     );
   }
 
